@@ -24,6 +24,7 @@ import { renderPiano } from './piano.js';
 import { describeStaffPosition, renderStaff } from './staff.js';
 import { getSkillCatalog, selectSkill } from './learning.js';
 import { explainQuestion, getLearningGuide } from './content.js';
+import { countPositionLabel, rhythmSymbol, updateCountDisplay } from './rhythm-view.js';
 import { AudioEngine } from './audio.js';
 import {
   dayKey,
@@ -433,21 +434,13 @@ function renderRhythm() {
     ${modes.rhythm === 'learn' ? renderRhythmLearning() : renderQuiz('rhythm')}`;
 }
 
-function rhythmSymbol(event) {
-  if (event.rest) return '𝄽';
-  if (event.duration === 0.5) return '♪';
-  if (event.duration === 1.5) return '♩.';
-  if (event.duration === 2) return '𝅗𝅥';
-  return '♩';
-}
-
 function durationLabel(duration) {
-  return ({ 0.5: '1/8', 1: '1/4', 1.5: '3/8', 2: '1/2' })[duration] || `${duration}`;
+  return ({ 0.5: '1/8', 1: '1/4', 1.5: '3/8', 2: '1/2', 4: '1/1' })[duration] || `${duration}`;
 }
 
 function renderRhythmPattern(pattern, quiz = false) {
   return `<div class="rhythm-events" aria-label="${escapeHtml(pattern.name)}">
-    ${pattern.events.map((event, index) => `<div class="rhythm-event ${event.rest ? 'is-rest' : ''}" style="--duration:${event.duration}" ${quiz ? 'data-quiz-rhythm-event' : 'data-rhythm-event'}="${index}"><span class="rhythm-symbol" aria-hidden="true">${rhythmSymbol(event)}</span><small>${event.rest ? 'Pause' : durationLabel(event.duration)}</small></div>`).join('')}
+    ${pattern.events.map((event, index) => `<div class="rhythm-event ${event.rest ? 'is-rest' : ''}" style="--duration:${event.duration}" ${quiz ? 'data-quiz-rhythm-event' : 'data-rhythm-event'}="${index}"><span class="rhythm-symbol" aria-hidden="true">${rhythmSymbol(event)}</span><small>${event.rest ? `Pause · ${durationLabel(event.duration)}` : durationLabel(event.duration)}</small></div>`).join('')}
   </div>`;
 }
 
@@ -461,6 +454,7 @@ function renderRhythmLearning() {
         <p>${escapeHtml(pattern.description)}</p>
         ${renderRhythmPattern(pattern)}
         <div class="beat-dots" aria-label="Zählzeiten">${[1, 2, 3, 4].map((beat) => `<span class="beat-dot" data-beat="${beat - 1}">${beat}</span>`).join('')}</div>
+        <div class="count-position" id="count-position">${learn.rhythmPlaying ? countPositionLabel(0) : 'Bereit · 1 – 2 – 3 – 4'}</div>
       </div>
       <div class="tempo-control"><label for="bpm">Tempo</label><output id="bpm-value" for="bpm">${learn.bpm} BPM</output><input id="bpm" type="range" min="40" max="200" step="2" value="${learn.bpm}"></div>
       <div class="question-tools"><button class="button ${learn.rhythmPlaying ? 'secondary' : 'primary'}" type="button" data-action="toggle-rhythm">${learn.rhythmPlaying ? '■ Stopp' : `${icon('play')} Pattern starten`}</button><button class="button secondary" type="button" data-action="set-mode" data-module="rhythm" data-mode="practice">Hörtraining ${icon('arrow')}</button></div>
@@ -684,13 +678,9 @@ async function playQuestion(module) {
   }
 }
 
-function updateRhythmVisual(index, cursor) {
+function updateRhythmVisual(index) {
   document.querySelectorAll('[data-rhythm-event]').forEach((element) => {
     element.classList.toggle('is-active', Number(element.dataset.rhythmEvent) === index);
-  });
-  const beat = Math.floor(cursor) % 4;
-  document.querySelectorAll('[data-beat]').forEach((element) => {
-    element.classList.toggle('is-active', Number(element.dataset.beat) === beat);
   });
 }
 
@@ -698,7 +688,8 @@ async function rhythmLoop(run) {
   if (!learn.rhythmPlaying || run !== rhythmRun) return;
   try {
     const duration = await audio.playRhythm(getRhythmPattern(learn.rhythmId), learn.bpm, {
-      onEvent: (index, event, cursor) => updateRhythmVisual(index, cursor)
+      onEvent: (index) => updateRhythmVisual(index),
+      onCount: (count) => updateCountDisplay(document, count)
     });
     if (learn.rhythmPlaying && run === rhythmRun) {
       rhythmTimer = setTimeout(() => void rhythmLoop(run), duration * 1000);
@@ -725,6 +716,7 @@ async function toggleRhythm() {
     rhythmRun += 1;
     learn.rhythmPlaying = true;
     render();
+    updateCountDisplay(document, 0);
     await rhythmLoop(rhythmRun);
   } catch (error) {
     showToast(error.message);

@@ -1,4 +1,5 @@
 import { midiToFrequency } from './music.js';
+import { countPositions } from './rhythm-view.js';
 
 export class AudioEngine {
   constructor() {
@@ -87,8 +88,8 @@ export class AudioEngine {
     oscillator.stop(start + 0.08);
   }
 
-  async playRhythm(pattern, bpm, { onEvent } = {}) {
-    const context = await this.ensureContext();
+  async playRhythm(pattern, bpm, { onEvent, onCount } = {}) {
+    await this.ensureContext();
     const secondsPerBeat = 60 / bpm;
     let cursor = 0;
     pattern.events.forEach((event, index) => {
@@ -103,6 +104,15 @@ export class AudioEngine {
       }
       cursor += event.duration;
     });
+    if (onCount) {
+      for (const count of countPositions(cursor)) {
+        const timer = setTimeout(() => {
+          this.timers.delete(timer);
+          onCount(count);
+        }, count * secondsPerBeat * 1000);
+        this.timers.add(timer);
+      }
+    }
     return cursor * secondsPerBeat;
   }
 

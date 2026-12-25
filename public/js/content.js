@@ -105,8 +105,11 @@ export function explainQuestion(module, question, noteSystem = 'de') {
 
   if (module === 'rhythm') {
     const pattern = getRhythmPattern(data.patternId);
-    const labels = { 0.5: 'Achtel', 1: 'Viertel', 1.5: 'punktiertes Viertel', 2: 'halbe Note' };
-    const sequence = pattern.events.map((event) => `${event.rest ? 'Pause' : labels[event.duration] || event.duration}`).join(' · ');
+    const labels = { 0.5: 'Achtel', 1: 'Viertel', 1.5: 'punktiertes Viertel', 2: 'halbe Note', 4: 'ganze Note' };
+    const sequence = pattern.events.map((event) => {
+      const value = labels[event.duration] || event.duration;
+      return event.rest ? `${value} (Pause)` : `${value}`;
+    }).join(' · ');
     return `Das Pattern besteht aus ${sequence}. ${pattern.description} Zähle dabei gleichmäßig „1 – 2 – 3 – 4“.`;
   }
 

@@ -1760,15 +1760,24 @@ p {
 }
 
 .rhythm-event.is-rest {
-  border-style: dashed;
-  background: transparent;
-  color: var(--muted);
+  border-style: solid;
+  background: var(--surface-soft);
+  color: var(--text-soft);
 }
 
 .rhythm-symbol {
-  font-family: Georgia, serif;
-  font-size: 1.8rem;
+  display: grid;
+  width: 34px;
+  height: 44px;
+  place-items: center;
   line-height: 1;
+}
+
+.rhythm-symbol-svg {
+  display: block;
+  width: 32px;
+  height: 40px;
+  overflow: visible;
 }
 
 .rhythm-event small {
@@ -1778,6 +1787,12 @@ p {
 
 .rhythm-event.is-active small {
   color: inherit;
+}
+
+.rhythm-event.is-rest.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .beat-dots {
@@ -1797,6 +1812,7 @@ p {
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 800;
+  transition: background 100ms ease, color 100ms ease, transform 100ms ease;
 }
 
 .beat-dot.is-active {
@@ -1804,6 +1820,16 @@ p {
   background: var(--accent);
   color: white;
   transform: scale(1.12);
+}
+
+.count-position {
+  min-height: 1.5em;
+  margin: -5px 0 12px;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  text-align: center;
 }
 
 .tempo-control {
