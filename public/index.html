@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Noten, Intervalle, Akkorde und Rhythmus interaktiv und lokal lernen.">
+  <meta name="theme-color" content="#5b50d6">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>MusicNoteTeacher – Musik verstehen. Schritt für Schritt.</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Zum Inhalt springen</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#/overview" aria-label="MusicNoteTeacher Übersicht">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M15 28V10l17-4v17"/><ellipse cx="10" cy="29" rx="6" ry="4.5"/><ellipse cx="27" cy="24" rx="6" ry="4.5"/></svg>
+        </span>
+        <span class="brand-copy"><strong>MusicNote</strong><span>Teacher</span></span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Lernbereiche">
+        <a href="#/overview" data-route="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          <span>Übersicht</span>
+        </a>
+        <a href="#/notes" data-route="notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>
+          <span>Noten</span>
+        </a>
+        <a href="#/intervals" data-route="intervals">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14M5 8l3-3 3 3M13 16l3 3 3-3M8 12h8"/></svg>
+          <span>Intervalle</span>
+        </a>
+        <a href="#/chords" data-route="chords">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V8l7-5 7 5v11M5 12h14M9 19v-7m6 7v-7"/></svg>
+          <span>Akkorde</span>
+        </a>
+        <a href="#/rhythm" data-route="rhythm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-4m5 8V6m6 14V4m5 12V8"/></svg>
+          <span>Rhythmus</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="library-link" href="#/library" data-route="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z"/></svg>
+          <span>Lernbibliothek</span>
+        </a>
+        <div class="local-note"><span class="status-dot"></span>100 % lokal. Ohne Konto.</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <a class="mobile-brand" href="#/overview" aria-label="Zur Übersicht">
+          <span class="brand-mark" aria-hidden="true">♪</span>
+          <strong>MusicNoteTeacher</strong>
+        </a>
+        <div class="topbar-context">
+          <span class="eyebrow">DEIN PERSÖNLICHER ÜBUNGSRAUM</span>
+          <span class="topbar-subtitle">Kleine Schritte. hörbarer Fortschritt.</span>
+        </div>
+        <div class="topbar-actions">
+          <div class="streak-pill" id="streak-pill" title="Tage in Folge geübt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2s1 4-2 7c-2-2-2-4-2-4S5 8 5 13a7 7 0 0 0 14 0c0-5-4-8-6-11Z"/></svg>
+            <span id="streak-value">0</span>
+          </div>
+          <button class="icon-button" type="button" data-action="toggle-sound" id="sound-button" aria-label="Ton ausschalten" title="Ton ein- oder ausschalten">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1c1.3 1.1 2 2.4 2 4s-.7 2.9-2 4m2.5-10.5c2 1.8 3 3.8 3 6.5s-1 4.7-3 6.5"/></svg>
+          </button>
+          <button class="icon-button" type="button" data-action="toggle-theme" aria-label="Farbschema wechseln" title="Farbschema wechseln">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>
+          </button>
+          <button class="icon-button" type="button" data-action="open-settings" aria-label="Einstellungen öffnen" title="Einstellungen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="m19 13.5 2-1.5-2-1.5-.5-2.5-2.5-.5L14.5 5 12 6 9.5 5 7 5.5 6.5 8 4 9.5 6 11l-2 1.5 2 1.5.5 2.5 2.5.5L9.5 19 12 18l2.5 1 2.5-.5.5-2.5 2.5-.5-.5-2.5Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="app" tabindex="-1"></main>
+      <noscript><div class="noscript">Bitte aktiviere JavaScript, um die interaktiven Übungen zu verwenden.</div></noscript>
+    </div>
+  </div>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="dialog-header">
+        <div><span class="eyebrow">DEIN LERNRAUM</span><h2 id="settings-title">Einstellungen</h2></div>
+        <button class="icon-button" type="button" data-action="close-settings" aria-label="Einstellungen schließen">×</button>
+      </div>
+      <label class="field">Notennamen
+        <select name="noteSystem">
+          <option value="de">Deutsch (H und B)</option>
+          <option value="int">International (B und B♭)</option>
+        </select>
+      </label>
+      <label class="field">Tagesziel in Antworten
+        <input name="dailyGoal" type="number" min="5" max="100" step="5" required>
+      </label>
+      <label class="field">Darstellung
+        <select name="theme">
+          <option value="system">Systemeinstellung</option>
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
+      </label>
+      <label class="check-field"><input name="sound" type="checkbox"> Töne und Klangbeispiele aktivieren</label>
+      <p class="privacy-copy">Fortschritt und Einstellungen bleiben ausschließlich in diesem Browser. Es werden keine Daten übertragen.</p>
+      <div class="dialog-actions dialog-actions-split">
+        <button class="button danger-ghost" type="button" data-action="reset-progress">Fortschritt zurücksetzen</button>
+        <div>
+          <button class="button secondary" type="button" data-action="close-settings">Abbrechen</button>
+          <button class="button primary" type="submit">Speichern</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

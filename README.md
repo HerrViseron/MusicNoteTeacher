@@ -1,18 +1,75 @@
 # MusicNoteTeacher
 
-Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten.
+Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
-## Ziele
+## Lernbereiche
 
-- Noten, Intervalle, Akkorde und Rhythmus schrittweise üben
-- Direktes Feedback und hörbare Beispiele ohne externe Audiodateien
-- Moderne, responsive Bedienung für Desktop und Smartphone
-- Lokale Fortschrittspeicherung ohne Konto oder Tracking
-- Keine externen Laufzeitabhängigkeiten oder Webdienste
+- **Noten:** interaktives Klavier, Violin- und Bassschlüssel, Hilfslinien, Versetzungszeichen und deutsches oder internationales Notensystem
+- **Intervalle:** alle Intervalle von der Prime bis zur Oktave, melodisch und harmonisch
+- **Akkorde:** Dur, Moll, vermindert, erweitert, sus2, sus4 sowie häufige Septakkorde; Hörtraining und akkordgenaues Bauen auf dem Klavier
+- **Rhythmus:** Notenwerte und Pausen in 4/4, einstellbares Metronom von 40 bis 200 BPM und Rhythmus-Hörtraining
+- **Lernbibliothek:** kompakte Referenz zu Notensystem, Intervallen, Akkordformeln und Notenwerten
 
-## Projektstatus
+Jede Trainingsrunde umfasst zehn Fragen mit direktem Feedback. Tagesziel, Trefferquote, Übungsserie und Modulergebnisse werden ausschließlich im `localStorage` des Browsers gespeichert. Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
 
-Das Projekt wird derzeit aufgebaut. Die Anwendung soll als statisches Frontend ohne Build-Schritt laufen und sich besonders einfach selbst hosten lassen.
+## Schnellstart
+
+Voraussetzung ist [Node.js](https://nodejs.org/) in Version 18 oder neuer. Eine Installation von Projektabhängigkeiten ist nicht nötig.
+
+```bash
+npm start
+```
+
+Danach ist die App unter [http://127.0.0.1:3000](http://127.0.0.1:3000) erreichbar. Der mitgelieferte Server bindet standardmäßig nur an Loopback. Ein anderer lokaler Port kann bei Bedarf gesetzt werden:
+
+```bash
+PORT=8080 npm start
+```
+
+## Selbst hosten
+
+Der Ordner `public/` enthält die komplette Anwendung. Er kann unverändert von einem beliebigen statischen Webserver ausgeliefert werden. Es sind weder serverseitiger Code noch eine Datenbank oder ein Build-Prozess erforderlich. Die Navigation verwendet Hash-Routen, daher sind keine zusätzlichen Rewrite-Regeln nötig.
+
+Für den mitgelieferten schlanken Node-Server:
+
+```bash
+node server.mjs
+```
+
+## Tests und Prüfungen
+
+```bash
+npm test
+npm run check
+```
+
+Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie decken Musiktheorie, Fragengenerierung, Notensystem- und Klavierdarstellung, Fortschrittspeicherung sowie den HTTP-Server ab.
+
+## Bedienung
+
+- Klaviertasten lassen sich mit Maus, Touch oder Tastatur aktivieren.
+- In Trainingsrunden wählen die Tasten **1–4** eine Antwort; **Enter** öffnet die nächste Frage.
+- Das Lautsprecher-Symbol schaltet alle Töne stumm.
+- In den Einstellungen lassen sich Notennamen, Tagesziel, Farbschema und Ton ändern sowie Lernfortschritte zurücksetzen.
+- Das Layout passt sich an Desktop, Tablet und Smartphone an. Breite Klaviaturen lassen sich auf kleinen Displays horizontal verschieben.
+
+## Projektstruktur
+
+```text
+public/               Komplette statische Web-App
+  js/app.js           Navigation, Lernmodi und Interaktion
+  js/audio.js         Synthetik und Rhythmus-Wiedergabe
+  js/music.js         Musiktheorie und Fragengenerierung
+  js/piano.js         Klaviaturdarstellung
+  js/staff.js         Notensystem als SVG
+  js/storage.js       Lokale Einstellungen und Fortschritte
+server.mjs            Optionaler statischer Server ohne Dependencies
+tests/                Automatisierte Tests
+```
+
+## Datenschutz und Kosten
+
+Die Anwendung lädt keine externen Schriften, Skripte, Bilder oder Audiodateien. Es gibt kein Tracking, keine Analyse und keine Konto- oder Cloud-Anbindung. Der Betrieb verursacht außer den eigenen Hosting- und Gerätekosten keine externen Dienstkosten.
 
 ## Lizenz
 
