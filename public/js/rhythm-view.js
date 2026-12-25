@@ -11,19 +11,10 @@ function noteStem() {
 }
 
 function noteSymbol(duration) {
-  if (duration === 0.5) {
-    return svgSymbol('rhythm-note rhythm-note-eighth', `${noteHead()}${noteStem()}<path d="M17 6c8 2 9 8 4 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />`);
-  }
-  if (duration === 1.5) {
-    return svgSymbol('rhythm-note rhythm-note-dotted', `${noteHead()}${noteStem()}<circle cx="26" cy="30" r="2" fill="currentColor" />`);
-  }
-  if (duration === 2) {
-    return svgSymbol('rhythm-note rhythm-note-half', `${noteHead(true)}${noteStem()}`);
-  }
   if (duration >= 4) {
     return svgSymbol('rhythm-note rhythm-note-whole', noteHead(true));
   }
-  return svgSymbol('rhythm-note rhythm-note-quarter', `${noteHead()}${noteStem()}`);
+  return svgSymbol('rhythm-note rhythm-note-half', `${noteHead(true)}${noteStem()}`);
 }
 
 function restSymbol(duration) {
@@ -42,7 +33,11 @@ function restSymbol(duration) {
 
 export function rhythmSymbol(event) {
   const duration = Number(event.duration) || 1;
-  return event.rest ? restSymbol(duration) : noteSymbol(duration);
+  if (event.rest) return restSymbol(duration);
+  if (duration === 0.5) return '♪';
+  if (duration === 1.5) return '♩.';
+  if (duration === 2 || duration >= 4) return noteSymbol(duration);
+  return '♩';
 }
 
 export function countPositions(totalBeats, step = 0.5) {

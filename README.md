@@ -7,7 +7,7 @@ Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Da
 - **Noten:** interaktives Klavier, Violin- und Bassschlüssel, Hilfslinien, Versetzungszeichen und deutsches oder internationales Notensystem
 - **Intervalle:** alle Intervalle von der Prime bis zur Oktave, melodisch und harmonisch
 - **Akkorde:** Dur, Moll, vermindert, erweitert, sus2, sus4 sowie häufige Septakkorde; Hörtraining und akkordgenaues Bauen auf dem Klavier
-- **Rhythmus:** Notenwerte und Pausen in 4/4 als eigene SVG-Symbole, einstellbares Metronom von 40 bis 200 BPM, mitlaufende Schlag- und „und“-Anzeige sowie Rhythmus-Hörtraining
+- **Rhythmus:** Notenwerte und Pausen in 4/4 mit bewährten Notenzeichen und SVG-Fallbacks für halbe/ganze Noten und Pausen, einstellbares Metronom von 40 bis 200 BPM, mitlaufende Schlag- und „und“-Anzeige sowie Rhythmus-Hörtraining
 - **Lernbibliothek:** kompakte Referenz zu Notensystem, Intervallen, Akkordformeln und Notenwerten
 
 Jede Trainingsrunde umfasst zehn Fragen mit direktem Feedback und einer kurzen Erklärung. Aufklappbare Lernkarten fassen vor jeder Runde die notwendigen Grundlagen, Merksätze und Fachbegriffe zusammen. Tagesziel, Trefferquote, Übungsserie und Modulergebnisse werden ausschließlich im `localStorage` des Browsers gespeichert. Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
@@ -73,7 +73,7 @@ public/               Komplette statische Web-App
   js/learning.js      Adaptiver Lernkarten-Katalog und Auswahl
   js/music.js         Musiktheorie und Fragengenerierung
   js/piano.js         Klaviaturdarstellung
-  js/rhythm-view.js   Rhythmussymbole und Zählanzeige als SVG
+  js/rhythm-view.js   Rhythmussymbole, SVG-Fallbacks und Zählanzeige
   js/staff.js         Notensystem als SVG
   js/storage.js       Lokale Einstellungen und Fortschritte
 server.mjs            Optionaler statischer Server ohne Dependencies

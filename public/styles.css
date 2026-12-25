@@ -1770,6 +1770,8 @@ p {
   width: 34px;
   height: 44px;
   place-items: center;
+  font-family: Georgia, serif;
+  font-size: 1.8rem;
   line-height: 1;
 }
 

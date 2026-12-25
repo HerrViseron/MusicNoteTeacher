@@ -7,11 +7,14 @@ import {
   updateCountDisplay
 } from '../public/js/rhythm-view.js';
 
-test('note values render as local SVG instead of font-dependent Unicode', () => {
+test('well supported note values keep their original typographic symbols', () => {
+  assert.equal(rhythmSymbol({ duration: 0.5, rest: false }), '♪');
+  assert.equal(rhythmSymbol({ duration: 1, rest: false }), '♩');
+  assert.equal(rhythmSymbol({ duration: 1.5, rest: false }), '♩.');
+});
+
+test('only half and whole notes use the SVG fallback', () => {
   const expectations = new Map([
-    [0.5, 'rhythm-note-eighth'],
-    [1, 'rhythm-note-quarter'],
-    [1.5, 'rhythm-note-dotted'],
     [2, 'rhythm-note-half'],
     [4, 'rhythm-note-whole']
   ]);
@@ -20,7 +23,7 @@ test('note values render as local SVG instead of font-dependent Unicode', () => 
     assert.match(svg, /^<svg/);
     assert.match(svg, new RegExp(className));
     assert.match(svg, /currentColor/);
-    assert.doesNotMatch(svg, /[♩♪𝅗𝅥]/u);
+    assert.doesNotMatch(svg, /𝅗𝅥/u);
   }
   assert.match(rhythmSymbol({ duration: 2, rest: false }), /fill="none"/);
 });
