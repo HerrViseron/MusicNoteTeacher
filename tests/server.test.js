@@ -28,7 +28,8 @@ test('serves the app shell and static modules with security headers', async () =
   assert.match(html, /id="app"/);
   assert.match(html, /type="module" src="\.\/js\/app.js"/);
   assert.match(html, /href="\.\/styles.css"/);
-  assert.match(html, /class="app-disclaimer"/);
+  assert.match(html, /class="app-disclaimer sidebar-disclaimer"/);
+  assert.match(html, /class="app-disclaimer content-disclaimer"/);
   assert.match(html, /AI-generiert/);
   assert.doesNotMatch(html, /(?:src|href)="\//);
 
