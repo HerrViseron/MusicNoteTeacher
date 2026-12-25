@@ -315,6 +315,31 @@ p {
   margin-left: var(--sidebar-width);
 }
 
+.app-disclaimer {
+  position: fixed;
+  z-index: 15;
+  bottom: 12px;
+  left: calc(var(--sidebar-width) + 18px);
+  display: flex;
+  max-width: calc(100vw - var(--sidebar-width) - 36px);
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.35;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.app-disclaimer strong {
+  color: var(--text-soft);
+  font-weight: 750;
+}
+
 .topbar {
   position: sticky;
   z-index: 20;
@@ -2253,7 +2278,18 @@ p {
 
   .workspace {
     margin-left: 0;
-    padding-bottom: 76px;
+    padding-bottom: 96px;
+  }
+
+  .app-disclaimer {
+    bottom: 82px;
+    left: 12px;
+    max-width: calc(100vw - 24px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 5px 8px;
+    font-size: 0.6rem;
   }
 
   .topbar {

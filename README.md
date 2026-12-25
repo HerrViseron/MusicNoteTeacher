@@ -2,6 +2,8 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
+> **Transparenzhinweis:** Dieses Projekt ist AI-generiert. Es ist für persönliche, nicht kommerzielle Übungszwecke gedacht; eine kommerzielle Nutzung ist nicht vorgesehen.
+
 ## Lernbereiche
 
 - **Noten:** interaktives Klavier, Violin- und Bassschlüssel, Hilfslinien, Versetzungszeichen und deutsches oder internationales Notensystem
@@ -46,6 +48,20 @@ Für den mitgelieferten schlanken Node-Server:
 node server.mjs
 ```
 
+## GitHub Pages
+
+Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+
+Der Workflow `.github/workflows/pages.yml` ist vorbereitet, aber standardmäßig deaktiviert. Er hat keinen Push-Trigger; ein Merge nach `master` löst ihn daher nicht aus. Beide Jobs laufen außerdem nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` ausdrücklich auf `true` gesetzt ist. Ohne diese Variable werden auch manuell gestartete Jobs übersprungen.
+
+Sobald GitHub Pages für das Repository verfügbar ist – bei privaten Repositories abhängig vom Tarif – kann die Veröffentlichung so aktiviert werden:
+
+1. Öffne in GitHub **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
+2. Lege unter **Settings → Secrets and variables → Actions → Variables** die Variable `PAGES_DEPLOYMENT_ENABLED` mit dem Wert `true` an.
+3. Starte **Deploy GitHub Pages** unter **Actions** manuell. Ein automatischer Push-Trigger ist nicht eingerichtet.
+
+Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
+
 ## Tests und Prüfungen
 
 ```bash
@@ -66,7 +82,10 @@ Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie 
 ## Projektstruktur
 
 ```text
-public/               Komplette statische Web-App
+public/               Statische Web-App und GitHub-Pages-Quelle
+  .nojekyll           Deaktiviert Jekyll für GitHub Pages
+  index.html          Anwendungsgerüst und Transparenzhinweis
+  styles.css          Responsives Layout
   js/app.js           Navigation, Lernmodi und Interaktion
   js/audio.js         Synthetik und Rhythmus-Wiedergabe
   js/content.js       Lernkarten und antwortbezogene Erklärungen
@@ -76,6 +95,8 @@ public/               Komplette statische Web-App
   js/rhythm-view.js   Rhythmussymbole, SVG-Fallbacks und Zählanzeige
   js/staff.js         Notensystem als skalierbares HTML/CSS
   js/storage.js       Lokale Einstellungen und Fortschritte
+.github/workflows/
+  pages.yml           Deployment-Workflow für GitHub Pages
 server.mjs            Optionaler statischer Server ohne Dependencies
 tests/                Automatisierte Tests
 ```
@@ -86,4 +107,4 @@ Die Anwendung lädt keine externen Schriften, Skripte, Bilder oder Audiodateien.
 
 ## Lizenz
 
-Noch keine Lizenz festgelegt.
+Noch keine Lizenz festgelegt. Die gewünschte nicht kommerzielle Nutzung ist oben vermerkt; die verbindliche Lizenz wird noch ergänzt.
