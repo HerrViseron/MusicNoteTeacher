@@ -139,18 +139,31 @@ test('application routes and learning interactions render without runtime errors
   for (const [route, marker] of Object.entries(routeMarkers)) {
     go(route);
     assert.match(app.innerHTML, new RegExp(marker));
+    if (route !== 'library') assert.match(app.innerHTML, /class="card learning-guide" open/);
   }
 
   go('notes');
   click({ action: 'set-mode', module: 'notes', mode: 'practice' });
   assert.match(app.innerHTML, /Welche Note siehst du/);
+  const skillIds = [];
   for (let index = 0; index < 10; index += 1) {
+    const skillMatch = app.innerHTML.match(/data-skill-id="([^"]+)"/);
+    assert.ok(skillMatch);
+    skillIds.push(skillMatch[1]);
     click({ action: 'answer', module: 'notes', index: '0' });
     assert.match(app.innerHTML, /id="feedback"/);
+    assert.match(app.innerHTML, /class="answer-explanation"/);
+    assert.match(app.innerHTML, /Kurz erklärt/);
     click({ action: 'next', module: 'notes' });
   }
+  for (let index = 1; index < skillIds.length; index += 1) {
+    assert.notEqual(skillIds[index], skillIds[index - 1]);
+  }
+  assert.ok(new Set(skillIds).size > 1);
   assert.match(app.innerHTML, /RUNDE GESCHAFFT/);
   assert.match(app.innerHTML, /von 10 richtig/);
+  const savedProgress = JSON.parse([...stored.values()].at(-1));
+  assert.ok(Object.keys(savedProgress.learning.items).length > 0);
 
   go('intervals');
   click({ action: 'set-mode', module: 'intervals', mode: 'practice' });
@@ -167,6 +180,7 @@ test('application routes and learning interactions render without runtime errors
   assert.match(app.innerHTML, /Ausgewählt:/);
   click({ action: 'check-chord' });
   assert.match(app.innerHTML, /Nächster Akkord/);
+  assert.match(app.innerHTML, /class="answer-explanation"/);
   click({ action: 'next-chord' });
   assert.match(app.innerHTML, /Noch keine Tasten ausgewählt/);
 

@@ -216,7 +216,8 @@ export function generateNoteQuestion({
   range = 'staff',
   accidentals = false,
   noteSystem = 'de',
-  random = Math.random
+  random = Math.random,
+  targetMidi = null
 } = {}) {
   const selectedRange = NOTE_RANGES[clef]?.[range] || NOTE_RANGES.treble.staff;
   const preferFlats = random() < 0.5;
@@ -225,7 +226,9 @@ export function generateNoteQuestion({
     const note = noteFromMidi(midi, preferFlats);
     if (accidentals || note.accidental === 0) allowed.push(note);
   }
-  const note = allowed[Math.floor(random() * allowed.length)];
+  const targetedNote = targetMidi === null ? null : allowed.find((candidate) => candidate.midi === targetMidi);
+  if (targetMidi !== null && !targetedNote) throw new RangeError('Target note is outside the selected range.');
+  const note = targetedNote || allowed[Math.floor(random() * allowed.length)];
   const answer = {
     value: formatNote(note, noteSystem),
     label: formatNote(note, noteSystem)
@@ -256,8 +259,10 @@ export function generateNoteQuestion({
   };
 }
 
-export function generateIntervalQuestion({ noteSystem = 'de', harmonic = false, random = Math.random } = {}) {
-  const interval = INTERVALS[Math.floor(random() * INTERVALS.length)];
+export function generateIntervalQuestion({ noteSystem = 'de', harmonic = false, random = Math.random, targetSemitones = null } = {}) {
+  const targetedInterval = targetSemitones === null ? null : INTERVALS.find((item) => item.semitones === targetSemitones);
+  if (targetSemitones !== null && !targetedInterval) throw new RangeError('Unknown target interval.');
+  const interval = targetedInterval || INTERVALS[Math.floor(random() * INTERVALS.length)];
   const rootMidi = 60 + Math.floor(random() * 5);
   const notes = [noteFromMidi(rootMidi), noteFromMidi(rootMidi + interval.semitones)];
   const answer = { value: String(interval.semitones), label: interval.name };
@@ -298,10 +303,15 @@ export function chordLongLabel(rootPitchClass, qualityId, noteSystem = 'de') {
   return `${root} ${quality.name}`;
 }
 
-export function generateChordQuestion({ noteSystem = 'de', level = 'basic', random = Math.random } = {}) {
+export function generateChordQuestion({ noteSystem = 'de', level = 'basic', random = Math.random, targetRoot = null, targetQuality = null } = {}) {
   const available = CHORD_QUALITIES.filter((quality) => level === 'all' || quality.level === 'basic');
-  const quality = available[Math.floor(random() * available.length)];
-  const rootPitchClass = Math.floor(random() * 12);
+  const targetedQuality = targetQuality === null ? null : available.find((item) => item.id === targetQuality);
+  if (targetQuality !== null && !targetedQuality) throw new RangeError('Target chord quality is not available.');
+  const quality = targetedQuality || available[Math.floor(random() * available.length)];
+  const rootPitchClass = targetRoot ?? Math.floor(random() * 12);
+  if (!Number.isInteger(rootPitchClass) || rootPitchClass < 0 || rootPitchClass > 11) {
+    throw new RangeError('Invalid target chord root.');
+  }
   const answer = { value: chordLabel(rootPitchClass, quality.id, noteSystem), label: chordLongLabel(rootPitchClass, quality.id, noteSystem) };
   const candidates = [];
   for (const candidateQuality of available) {
@@ -326,10 +336,15 @@ export function generateChordQuestion({ noteSystem = 'de', level = 'basic', rand
   };
 }
 
-export function generateChordBuildQuestion({ noteSystem = 'de', level = 'basic', random = Math.random } = {}) {
+export function generateChordBuildQuestion({ noteSystem = 'de', level = 'basic', random = Math.random, targetRoot = null, targetQuality = null } = {}) {
   const available = CHORD_QUALITIES.filter((quality) => level === 'all' || quality.level === 'basic');
-  const quality = available[Math.floor(random() * available.length)];
-  const rootPitchClass = Math.floor(random() * 12);
+  const targetedQuality = targetQuality === null ? null : available.find((item) => item.id === targetQuality);
+  if (targetQuality !== null && !targetedQuality) throw new RangeError('Target chord quality is not available.');
+  const quality = targetedQuality || available[Math.floor(random() * available.length)];
+  const rootPitchClass = targetRoot ?? Math.floor(random() * 12);
+  if (!Number.isInteger(rootPitchClass) || rootPitchClass < 0 || rootPitchClass > 11) {
+    throw new RangeError('Invalid target chord root.');
+  }
   return {
     rootPitchClass,
     qualityId: quality.id,
@@ -347,9 +362,11 @@ export function rhythmDuration(pattern) {
   return pattern.events.reduce((total, event) => total + event.duration, 0);
 }
 
-export function generateRhythmQuestion({ level = 'basic', random = Math.random } = {}) {
+export function generateRhythmQuestion({ level = 'basic', random = Math.random, targetPatternId = null } = {}) {
   const available = RHYTHM_PATTERNS.filter((pattern) => level === 'all' || pattern.level === 'basic');
-  const pattern = available[Math.floor(random() * available.length)];
+  const targetedPattern = targetPatternId === null ? null : available.find((item) => item.id === targetPatternId);
+  if (targetPatternId !== null && !targetedPattern) throw new RangeError('Target rhythm pattern is not available.');
+  const pattern = targetedPattern || available[Math.floor(random() * available.length)];
   const answer = { value: pattern.id, label: pattern.name };
   const candidates = available.filter((item) => item.id !== pattern.id).map((item) => ({
     value: item.id,

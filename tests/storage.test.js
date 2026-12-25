@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  REVIEW_INTERVALS_MS,
   STORAGE_KEY,
   createDefaultProgress,
   dayKey,
   loadProgress,
   normalizeProgress,
   recordAnswer,
+  recordLearningResult,
   resetProgress,
   saveProgress,
   todayCount
@@ -112,4 +114,69 @@ test('normalization clamps invalid values and reset preserves settings', () => {
   assert.equal(fresh.settings.noteSystem, 'int');
   assert.equal(fresh.settings.dailyGoal, 35);
   assert.throws(() => recordAnswer(fresh, 'unknown', true), RangeError);
+});
+
+test('learning results increase review intervals and reset them after errors', () => {
+  const firstDate = new Date(2025, 0, 2, 12);
+  let progress = recordLearningResult(createDefaultProgress(), 'notes:treble:60', true, firstDate);
+  let item = progress.learning.items['notes:treble:60'];
+  assert.equal(item.box, 1);
+  assert.equal(item.seen, 1);
+  assert.equal(item.correct, 1);
+  assert.equal(item.dueAt, firstDate.getTime() + REVIEW_INTERVALS_MS[1]);
+  assert.equal(item.lastResult, true);
+
+  const secondDate = new Date(firstDate.getTime() + 1000);
+  progress = recordLearningResult(progress, 'notes:treble:60', true, secondDate);
+  item = progress.learning.items['notes:treble:60'];
+  assert.equal(item.box, 2);
+  assert.equal(item.dueAt, secondDate.getTime() + REVIEW_INTERVALS_MS[2]);
+
+  const errorDate = new Date(secondDate.getTime() + 1000);
+  progress = recordLearningResult(progress, 'notes:treble:60', false, errorDate);
+  item = progress.learning.items['notes:treble:60'];
+  assert.equal(item.box, 0);
+  assert.equal(item.seen, 3);
+  assert.equal(item.correct, 2);
+  assert.equal(item.dueAt, errorDate.getTime());
+  assert.equal(item.lastResult, false);
+  assert.deepEqual(normalizeProgress(progress).learning.items['notes:treble:60'], item);
+  assert.deepEqual(resetProgress(progress).learning.items, {});
+  assert.throws(() => recordLearningResult(progress, '', true), RangeError);
+});
+
+test('learning history normalization removes invalid values', () => {
+  const progress = normalizeProgress({
+    learning: {
+      items: {
+        valid: { box: 99, seen: 4, correct: 9, lastSeen: -4, dueAt: 'bad', lastResult: 'yes' },
+        invalid: null
+      }
+    }
+  });
+  assert.deepEqual(progress.learning.items.valid, {
+    box: 5,
+    seen: 4,
+    correct: 4,
+    lastSeen: 0,
+    dueAt: 0,
+    lastResult: null
+  });
+  assert.equal(progress.learning.items.invalid, undefined);
+});
+
+test('version 1 progress migrates without losing existing stats', () => {
+  const legacy = createDefaultProgress();
+  legacy.version = 1;
+  legacy.stats.total = 7;
+  legacy.stats.correct = 5;
+  legacy.modules.notes.total = 7;
+  legacy.modules.notes.correct = 5;
+  delete legacy.learning;
+  const migrated = normalizeProgress(legacy);
+  assert.equal(migrated.version, 2);
+  assert.equal(migrated.stats.total, 7);
+  assert.equal(migrated.stats.correct, 5);
+  assert.equal(migrated.modules.notes.correct, 5);
+  assert.deepEqual(migrated.learning.items, {});
 });

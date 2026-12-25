@@ -1,9 +1,10 @@
 const STORAGE_KEY = 'music-note-teacher:progress:v1';
 const MODULE_IDS = ['notes', 'intervals', 'chords', 'rhythm'];
+const REVIEW_INTERVALS_MS = [0, 2 * 60 * 1000, 10 * 60 * 1000, 60 * 60 * 1000, 24 * 60 * 60 * 1000, 3 * 24 * 60 * 60 * 1000];
 
 export function createDefaultProgress() {
   return {
-    version: 1,
+    version: 2,
     settings: {
       noteSystem: 'de',
       sound: true,
@@ -18,7 +19,8 @@ export function createDefaultProgress() {
       lastPracticeDay: null,
       days: {}
     },
-    modules: Object.fromEntries(MODULE_IDS.map((id) => [id, { total: 0, correct: 0, bestStreak: 0 }]))
+    modules: Object.fromEntries(MODULE_IDS.map((id) => [id, { total: 0, correct: 0, bestStreak: 0 }])),
+    learning: { items: {} }
   };
 }
 
@@ -49,6 +51,20 @@ export function normalizeProgress(value) {
     normalized.modules[id].total = finiteNumber(module?.total);
     normalized.modules[id].correct = Math.min(normalized.modules[id].total, finiteNumber(module?.correct));
     normalized.modules[id].bestStreak = finiteNumber(module?.bestStreak);
+  }
+  if (value.learning?.items && typeof value.learning.items === 'object') {
+    for (const [id, item] of Object.entries(value.learning.items).slice(0, 500)) {
+      if (!id || id.length > 120 || !item || typeof item !== 'object') continue;
+      const seen = Math.floor(finiteNumber(item.seen));
+      normalized.learning.items[id] = {
+        box: Math.min(5, Math.floor(finiteNumber(item.box))),
+        seen,
+        correct: Math.min(seen, Math.floor(finiteNumber(item.correct))),
+        lastSeen: finiteNumber(item.lastSeen),
+        dueAt: finiteNumber(item.dueAt),
+        lastResult: typeof item.lastResult === 'boolean' ? item.lastResult : null
+      };
+    }
   }
   return normalized;
 }
@@ -113,6 +129,37 @@ export function recordAnswer(progress, moduleId, correct, date = new Date(), str
   return next;
 }
 
+export function recordLearningResult(progress, skillId, correct, date = new Date()) {
+  if (typeof skillId !== 'string' || !skillId || skillId.length > 120) {
+    throw new RangeError('A valid skill id is required.');
+  }
+  const next = normalizeProgress(progress);
+  const previous = next.learning.items[skillId] || {
+    box: 0,
+    seen: 0,
+    correct: 0,
+    lastSeen: 0,
+    dueAt: 0,
+    lastResult: null
+  };
+  const now = date.getTime();
+  const box = correct ? Math.min(5, previous.box + 1) : 0;
+  next.learning.items[skillId] = {
+    box,
+    seen: previous.seen + 1,
+    correct: previous.correct + (correct ? 1 : 0),
+    lastSeen: now,
+    dueAt: correct ? now + REVIEW_INTERVALS_MS[box] : now,
+    lastResult: correct
+  };
+
+  const retainedItems = Object.entries(next.learning.items)
+    .sort(([, itemA], [, itemB]) => itemB.lastSeen - itemA.lastSeen)
+    .slice(0, 500);
+  next.learning.items = Object.fromEntries(retainedItems);
+  return next;
+}
+
 export function resetProgress(progress) {
   const fresh = createDefaultProgress();
   fresh.settings = { ...normalizeProgress(progress).settings };
@@ -123,4 +170,4 @@ export function todayCount(progress, date = new Date()) {
   return normalizeProgress(progress).stats.days[dayKey(date)] || 0;
 }
 
-export { STORAGE_KEY, MODULE_IDS };
+export { STORAGE_KEY, MODULE_IDS, REVIEW_INTERVALS_MS };

@@ -22,11 +22,14 @@ import {
 } from './music.js';
 import { renderPiano } from './piano.js';
 import { describeStaffPosition, renderStaff } from './staff.js';
+import { getSkillCatalog, selectSkill } from './learning.js';
+import { explainQuestion, getLearningGuide } from './content.js';
 import { AudioEngine } from './audio.js';
 import {
   dayKey,
   loadProgress,
   recordAnswer,
+  recordLearningResult,
   resetProgress,
   saveProgress,
   todayCount
@@ -76,6 +79,7 @@ const sessions = {
   chords: createSession(),
   rhythm: createSession()
 };
+const chordBuildRecent = [];
 let chordBuild = newChordBuild();
 
 function escapeHtml(value) {
@@ -113,16 +117,28 @@ function createSession() {
     total: 0,
     streak: 0,
     bestStreak: 0,
-    complete: false
+    complete: false,
+    recentSkills: []
   };
 }
 
 function newChordBuild(previous = null) {
+  const selected = selectSkill(
+    getSkillCatalog('chords', practice),
+    progress.learning.items,
+    chordBuildRecent
+  );
+  chordBuildRecent.push(selected.id);
+  if (chordBuildRecent.length > 6) chordBuildRecent.shift();
+  const question = generateChordBuildQuestion({
+    noteSystem: progress.settings.noteSystem,
+    level: practice.chordLevel,
+    ...selected.params
+  });
   return {
-    ...generateChordBuildQuestion({
-      noteSystem: progress.settings.noteSystem,
-      level: practice.chordLevel
-    }),
+    ...question,
+    skillId: selected.id,
+    explanation: explainQuestion('chords', question, progress.settings.noteSystem),
     selected: new Set(),
     checked: false,
     correct: false,
@@ -205,6 +221,18 @@ function modeSwitch(module) {
   return `<div class="mode-switch" role="group" aria-label="Modus wählen">
     ${definitions[module].map(([mode, label]) => `<button type="button" data-action="set-mode" data-module="${module}" data-mode="${mode}" class="${modes[module] === mode ? 'is-active' : ''}" aria-pressed="${modes[module] === mode}">${label}</button>`).join('')}
   </div>`;
+}
+
+function renderGuide(module, open = false) {
+  const guide = getLearningGuide(module, progress.settings.noteSystem);
+  return `<details class="card learning-guide" ${open ? 'open' : ''}>
+    <summary><span class="guide-summary-copy"><span class="eyebrow">GUT VORBEREITET</span><strong>${escapeHtml(guide.title)}</strong><small>${escapeHtml(guide.summary)}</small></span><span class="guide-toggle" aria-hidden="true"></span></summary>
+    <div class="guide-content">
+      <ol class="guide-steps">${guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
+      <p class="guide-memory"><strong>Merksatz</strong>${escapeHtml(guide.memory)}</p>
+      <details class="guide-more"><summary>Fachbegriffe &amp; Hintergründe</summary><dl>${guide.details.map((detail) => `<div><dt>${escapeHtml(detail.term)}</dt><dd>${escapeHtml(detail.text)}</dd></div>`).join('')}</dl></details>
+    </div>
+  </details>`;
 }
 
 function recommendedModule() {
@@ -310,7 +338,7 @@ function renderNoteLearning() {
         </div>
         <p class="small-copy muted mt-0">Der Violinschlüssel wird oft für hohe Instrumente und die rechte Hand am Klavier verwendet. Der Bassschlüssel für tiefe Lagen.</p>
       </section>
-      <section class="card tip-card"><h3>Merkhilfe</h3><p>Linien und Zwischenräume wechseln sich ab. Jede Stufe auf der Tastatur entspricht einem Halbton; benachbarte Buchstabennamen sind nicht immer nur einen Halbton entfernt.</p></section>
+      ${renderGuide('notes', true)}
       <button class="button soft" type="button" data-action="set-mode" data-module="notes" data-mode="practice">Jetzt Noten trainieren ${icon('arrow')}</button>
     </aside>
   </div>`;
@@ -335,13 +363,16 @@ function renderIntervalLearning() {
       </div>
       ${renderPiano(60, 84, { selected: notes.map((note) => note.midi), noteSystem: progress.settings.noteSystem, label: 'Klavier mit Intervall' })}
     </section>
-    <aside class="card settings-card">
-      <h3>Intervalle auswählen</h3>
-      <div class="interval-list">
-        ${INTERVALS.map((item) => `<button type="button" class="interval-item ${item.semitones === interval.semitones ? 'is-active' : ''}" data-action="select-interval" data-semitones="${item.semitones}">
-          <span class="interval-number">${item.short}</span><span><strong>${item.name}</strong><small>Beispiel ab C4</small></span><span class="interval-semitones">${item.semitones} HT</span>
-        </button>`).join('')}
-      </div>
+    <aside class="learning-sidebar">
+      <section class="card settings-card">
+        <h3>Intervalle auswählen</h3>
+        <div class="interval-list">
+          ${INTERVALS.map((item) => `<button type="button" class="interval-item ${item.semitones === interval.semitones ? 'is-active' : ''}" data-action="select-interval" data-semitones="${item.semitones}">
+            <span class="interval-number">${item.short}</span><span><strong>${item.name}</strong><small>Beispiel ab C4</small></span><span class="interval-semitones">${item.semitones} HT</span>
+          </button>`).join('')}
+        </div>
+      </section>
+      ${renderGuide('intervals', true)}
     </aside>
   </div>`;
 }
@@ -373,7 +404,7 @@ function renderChordLearning() {
           ${CHORD_QUALITIES.map((item) => `<button type="button" class="chord-quality ${item.id === quality.id ? 'is-active' : ''}" data-action="select-chord-quality" data-quality="${item.id}">${escapeHtml(chordLabel(learn.chordRoot, item.id, progress.settings.noteSystem))}<span>${escapeHtml(item.name)}</span></button>`).join('')}
         </div>
       </section>
-      <section class="card tip-card"><h3>Die Formel zählt</h3><p>Dur und Moll unterscheiden sich nur in der Terz: vier Halbtöne klingen hell, drei Halbtöne eher weich oder melancholisch.</p></section>
+      ${renderGuide('chords', true)}
     </aside>
   </div>`;
 }
@@ -386,12 +417,12 @@ function renderChordBuilder() {
       <div class="build-target"><span>DIESEN AKKORD AUF DEM KLAVIER BAUEN</span><strong>${escapeHtml(chordBuild.symbol)}</strong><span>${escapeHtml(chordBuild.label)}</span></div>
       ${renderPiano(60, 84, { selected, noteSystem: progress.settings.noteSystem, label: 'Klavier zum Akkordbauen' })}
       <div class="selected-notes" aria-live="polite">${selectedNames ? `Ausgewählt: ${escapeHtml(selectedNames)}` : 'Noch keine Tasten ausgewählt.'}</div>
-      ${chordBuild.checked ? `<div class="feedback ${chordBuild.correct ? 'is-correct' : 'is-wrong'}" role="status"><div><strong>${chordBuild.correct ? 'Genau richtig!' : 'Noch nicht ganz.'}</strong><span>${chordBuild.correct ? `Du hast ${escapeHtml(chordBuild.label)} korrekt gebaut.` : `Richtig wäre: ${escapeHtml(chordBuild.notes.map((note) => formatNote(note, progress.settings.noteSystem, true)).join(' · '))}`}</span></div><button class="button primary" type="button" data-action="next-chord">Nächster Akkord ${icon('arrow')}</button></div>` : `<div class="question-tools"><button class="button primary" type="button" data-action="check-chord" ${selected.length === 0 ? 'disabled' : ''}>${icon('check')} Prüfen</button><button class="button secondary" type="button" data-action="clear-chord">Auswahl löschen</button></div>`}
+      ${chordBuild.checked ? `<div class="feedback ${chordBuild.correct ? 'is-correct' : 'is-wrong'}" role="status"><div><strong>${chordBuild.correct ? 'Genau richtig!' : 'Noch nicht ganz.'}</strong><span>${chordBuild.correct ? `Du hast ${escapeHtml(chordBuild.label)} korrekt gebaut.` : `Richtig wäre: ${escapeHtml(chordBuild.notes.map((note) => formatNote(note, progress.settings.noteSystem, true)).join(' · '))}`}</span></div><button class="button primary" type="button" data-action="next-chord">Nächster Akkord ${icon('arrow')}</button><div class="answer-explanation"><strong>Kurz erklärt</strong><p>${escapeHtml(chordBuild.explanation)}</p></div></div>` : `<div class="question-tools"><button class="button primary" type="button" data-action="check-chord" ${selected.length === 0 ? 'disabled' : ''}>${icon('check')} Prüfen</button><button class="button secondary" type="button" data-action="clear-chord">Auswahl löschen</button></div>`}
     </section>
     <aside class="learning-sidebar">
       <section class="card settings-card"><h3>Deine Bau-Runde</h3><div class="score-row"><span class="score-pill">${chordBuild.correctCount} / ${chordBuild.total} richtig</span><span class="score-pill">Serie: ${chordBuild.streak}</span></div><p class="small-copy muted">Wähle genau die Töne des gesuchten Akkords. Die Oktavlage darf abweichen; entscheidend sind die Tonklassen.</p></section>
       <section class="card settings-card"><label class="field">Schwierigkeit<select data-practice="chordLevel" data-module="chords"><option value="basic" ${practice.chordLevel === 'basic' ? 'selected' : ''}>Dur & Moll</option><option value="all" ${practice.chordLevel === 'all' ? 'selected' : ''}>Alle Akkordarten</option></select></label><p class="small-copy muted mb-0">Eine Änderung startet einen neuen Akkord.</p></section>
-      <section class="card tip-card"><h3>Tipp</h3><p>Beginne beim Grundton. Zähle dann die Halbtöne der Formel auf der Tastatur ab.</p></section>
+      ${renderGuide('chords', true)}
     </aside>
   </div>`;
 }
@@ -436,24 +467,40 @@ function renderRhythmLearning() {
     </section>
     <aside class="learning-sidebar">
       <section class="card settings-card"><h3>Rhythmus-Pattern</h3><div class="pattern-list">${RHYTHM_PATTERNS.map((item) => `<button type="button" class="pattern-button ${item.id === pattern.id ? 'is-active' : ''}" data-action="select-rhythm" data-pattern="${item.id}">${escapeHtml(item.name)}<small>${rhythmDuration(item)} Viertel · ${item.level === 'basic' ? 'Einstieg' : 'Fortgeschritten'}</small></button>`).join('')}</div></section>
-      <section class="card tip-card"><h3>Mitsprechen hilft</h3><p>Zähle laut „1 – 2 – 3 – 4“. Klatsche oder tippe erst danach gleichmäßig mit. Langsam und regelmäßig ist wichtiger als schnell.</p></section>
+      ${renderGuide('rhythm', true)}
     </aside>
   </div>`;
 }
 
 function generateQuestion(module) {
-  const options = { noteSystem: progress.settings.noteSystem, random: Math.random };
+  const session = sessions[module];
+  const selected = selectSkill(
+    getSkillCatalog(module, practice),
+    progress.learning.items,
+    session.recentSkills
+  );
+  session.recentSkills.push(selected.id);
+  if (session.recentSkills.length > 6) session.recentSkills.shift();
+
+  const options = { noteSystem: progress.settings.noteSystem, random: Math.random, ...selected.params };
+  let question;
   if (module === 'notes') {
-    return generateNoteQuestion({
+    question = generateNoteQuestion({
       ...options,
       clef: practice.noteClef,
       range: practice.noteRange,
       accidentals: practice.noteAccidentals
     });
+  } else if (module === 'intervals') {
+    question = generateIntervalQuestion({ ...options, harmonic: practice.intervalHarmonic });
+  } else if (module === 'chords') {
+    question = generateChordQuestion({ ...options, level: practice.chordLevel });
+  } else {
+    question = generateRhythmQuestion({ ...options, level: practice.rhythmLevel });
   }
-  if (module === 'intervals') return generateIntervalQuestion({ ...options, harmonic: practice.intervalHarmonic });
-  if (module === 'chords') return generateChordQuestion({ ...options, level: practice.chordLevel });
-  return generateRhythmQuestion({ level: practice.rhythmLevel, random: Math.random });
+  question.skillId = selected.id;
+  question.explanation = explainQuestion(module, question, progress.settings.noteSystem);
+  return question;
 }
 
 function currentQuestion(module) {
@@ -470,7 +517,7 @@ function sessionHeader(module) {
 
 function answerGrid(module, question) {
   const session = sessions[module];
-  return `<div class="answer-grid">${question.options.map((option, index) => {
+  return `<div class="answer-grid" data-skill-id="${escapeHtml(question.skillId)}">${question.options.map((option, index) => {
     const correct = session.answered && option.value === question.answer;
     const wrong = session.answered && option.value === session.selected && option.value !== question.answer;
     return `<button type="button" class="answer-option ${correct ? 'is-correct' : ''} ${wrong ? 'is-wrong' : ''}" data-action="answer" data-module="${module}" data-index="${index}" ${session.answered ? 'disabled' : ''} aria-pressed="${session.selected === option.value}"><span class="answer-key">${index + 1}</span><span>${escapeHtml(option.label)}</span></button>`;
@@ -482,7 +529,11 @@ function feedback(module, question) {
   if (!session.answered) return '';
   const correctOption = question.options.find((option) => option.value === question.answer);
   const isCorrect = session.selected === question.answer;
-  return `<div class="feedback ${isCorrect ? 'is-correct' : 'is-wrong'}" id="feedback" role="status" tabindex="-1"><div><strong>${isCorrect ? 'Richtig – gut gehört!' : 'Noch nicht ganz.'}</strong><span>${isCorrect ? 'Diese Verbindung sitzt.' : `Richtig ist ${escapeHtml(correctOption?.label || question.answer)}.`}</span></div><button class="button primary" type="button" data-action="next" data-module="${module}">${session.total >= SESSION_LENGTH ? 'Auswertung' : 'Weiter'} ${icon('arrow')}</button></div>`;
+  return `<div class="feedback ${isCorrect ? 'is-correct' : 'is-wrong'}" id="feedback" role="status" tabindex="-1">
+    <div><strong>${isCorrect ? 'Richtig – gut gemacht!' : 'Noch nicht ganz.'}</strong><span>${isCorrect ? 'Diese Verbindung sitzt.' : `Richtig ist ${escapeHtml(correctOption?.label || question.answer)}.`}</span></div>
+    <button class="button primary" type="button" data-action="next" data-module="${module}">${session.total >= SESSION_LENGTH ? 'Auswertung' : 'Weiter'} ${icon('arrow')}</button>
+    <div class="answer-explanation"><strong>Kurz erklärt</strong><p>${escapeHtml(question.explanation)}</p></div>
+  </div>`;
 }
 
 function questionTools(module) {
@@ -524,7 +575,7 @@ function renderQuiz(module) {
   const session = sessions[module];
   return `<div class="practice-layout">
     <section class="card quiz-card">${sessionHeader(module)}${session.complete ? renderSummary(module) : questionBody(module, currentQuestion(module))}</section>
-    <aside class="session-settings">${renderPracticeSettings(module)}<section class="card tip-card"><h3>Kleine Runden, großer Effekt</h3><p>Antworte ruhig und nutze nach jeder Frage das Feedback. Du kannst die Antwort auch mit den Tasten 1–4 wählen und mit Enter weitergehen.</p></section></aside>
+    <aside class="session-settings">${renderGuide(module)}${renderPracticeSettings(module)}<section class="card tip-card adaptive-card"><h3>Adaptiv für dich</h3><p>Neue und schwierige Karten erscheinen häufiger. Nach einer richtigen Antwort wächst der Wiederholungsabstand; die letzte Karte kommt innerhalb einer Runde nicht direkt wieder. Mit den Tasten 1–4 antwortest du, mit Enter gehst du weiter.</p></section></aside>
   </div>`;
 }
 
@@ -558,7 +609,8 @@ function renderLibrary() {
 }
 
 function resetSession(module) {
-  sessions[module] = createSession();
+  const recentSkills = sessions[module]?.recentSkills || [];
+  sessions[module] = { ...createSession(), recentSkills };
 }
 
 function answerQuestion(module, index) {
@@ -578,7 +630,9 @@ function answerQuestion(module, index) {
     session.streak = 0;
   }
   session.bestStreak = Math.max(session.bestStreak, session.streak);
-  progress = recordAnswer(progress, module, correct, new Date(), session.streak);
+  const answeredAt = new Date();
+  progress = recordAnswer(progress, module, correct, answeredAt, session.streak);
+  progress = recordLearningResult(progress, question.skillId, correct, answeredAt);
   saveProgress(progress);
   render();
   document.querySelector('#feedback')?.focus({ preventScroll: true });
@@ -718,7 +772,9 @@ function checkChordBuild() {
     } else {
       chordBuild.streak = 0;
     }
-    progress = recordAnswer(progress, 'chords', correct, new Date(), chordBuild.streak);
+    const answeredAt = new Date();
+    progress = recordAnswer(progress, 'chords', correct, answeredAt, chordBuild.streak);
+    progress = recordLearningResult(progress, chordBuild.skillId, correct, answeredAt);
     saveProgress(progress);
     chordBuild.recorded = true;
   }
