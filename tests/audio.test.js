@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AudioEngine } from '../public/js/audio.js';
+import { AudioEngine } from '../docs/js/audio.js';
 
 class FakeParam {
   setValueAtTime() {}

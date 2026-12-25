@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noteFromMidi } from '../public/js/music.js';
-import { buildPianoKeys, isBlackKey, renderPiano } from '../public/js/piano.js';
-import { describeStaffPosition, renderStaff, staffY } from '../public/js/staff.js';
+import { noteFromMidi } from '../docs/js/music.js';
+import { buildPianoKeys, isBlackKey, renderPiano } from '../docs/js/piano.js';
+import { describeStaffPosition, renderStaff, staffY } from '../docs/js/staff.js';
 
 test('staff Y positions include ledger lines above and below', () => {
   assert.equal(staffY(noteFromMidi(64), 'treble'), 110);

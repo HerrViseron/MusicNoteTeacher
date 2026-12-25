@@ -117,7 +117,7 @@ test('application routes and learning interactions render without runtime errors
     sound: { checked: false }
   };
 
-  await import('../public/js/app.js');
+  await import('../docs/js/app.js');
   const app = elements.get('#app');
   assert.match(app.innerHTML, /Deine Lernbereiche/);
 

@@ -12,7 +12,7 @@ import {
   resetProgress,
   saveProgress,
   todayCount
-} from '../public/js/storage.js';
+} from '../docs/js/storage.js';
 
 class MemoryStorage {
   constructor() {

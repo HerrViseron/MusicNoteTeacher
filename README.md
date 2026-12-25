@@ -2,6 +2,8 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
+> **Transparenzhinweis:** Dieses Projekt ist AI-generiert. Es ist für persönliche, nicht kommerzielle Übungszwecke gedacht; eine kommerzielle Nutzung ist nicht vorgesehen.
+
 ## Lernbereiche
 
 - **Noten:** interaktives Klavier, Violin- und Bassschlüssel, Hilfslinien, Versetzungszeichen und deutsches oder internationales Notensystem
@@ -38,13 +40,23 @@ PORT=8080 npm start
 
 ## Selbst hosten
 
-Der Ordner `public/` enthält die komplette Anwendung. Er kann unverändert von einem beliebigen statischen Webserver ausgeliefert werden. Es sind weder serverseitiger Code noch eine Datenbank oder ein Build-Prozess erforderlich. Die Navigation verwendet Hash-Routen, daher sind keine zusätzlichen Rewrite-Regeln nötig.
+Der Ordner `docs/` enthält die komplette Anwendung. Er kann unverändert von einem beliebigen statischen Webserver ausgeliefert werden. Es sind weder serverseitiger Code noch eine Datenbank oder ein Build-Prozess erforderlich. Die Navigation verwendet Hash-Routen, daher sind keine zusätzlichen Rewrite-Regeln nötig.
 
 Für den mitgelieferten schlanken Node-Server:
 
 ```bash
 node server.mjs
 ```
+
+## GitHub Pages
+
+Die Anwendung liegt in `docs/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+
+1. Öffne in GitHub **Settings → Pages**.
+2. Wähle unter **Build and deployment → Source** die Option **Deploy from a branch**.
+3. Wähle als Branch **`master`** und als Ordner **`/docs`**, dann speichere.
+
+Die Datei `docs/.nojekyll` deaktiviert Jekyll. Ein eigener Workflow oder Build-Schritt ist nicht erforderlich.
 
 ## Tests und Prüfungen
 
@@ -66,7 +78,8 @@ Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie 
 ## Projektstruktur
 
 ```text
-public/               Komplette statische Web-App
+docs/                 Statische Web-App und GitHub-Pages-Quelle
+  .nojekyll           Deaktiviert Jekyll für GitHub Pages
   js/app.js           Navigation, Lernmodi und Interaktion
   js/audio.js         Synthetik und Rhythmus-Wiedergabe
   js/content.js       Lernkarten und antwortbezogene Erklärungen
@@ -86,4 +99,4 @@ Die Anwendung lädt keine externen Schriften, Skripte, Bilder oder Audiodateien.
 
 ## Lizenz
 
-Noch keine Lizenz festgelegt.
+Noch keine Lizenz festgelegt. Die gewünschte nicht kommerzielle Nutzung ist oben vermerkt; die verbindliche Lizenz wird noch ergänzt.

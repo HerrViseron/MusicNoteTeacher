@@ -26,7 +26,11 @@ test('serves the app shell and static modules with security headers', async () =
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   const html = await response.text();
   assert.match(html, /id="app"/);
-  assert.match(html, /type="module" src="\/js\/app.js"/);
+  assert.match(html, /type="module" src="\.\/js\/app.js"/);
+  assert.match(html, /href="\.\/styles.css"/);
+  assert.match(html, /class="app-disclaimer"/);
+  assert.match(html, /AI-generiert/);
+  assert.doesNotMatch(html, /(?:src|href)="\//);
 
   const moduleResponse = await fetch(`${baseUrl}/js/app.js`);
   assert.equal(moduleResponse.status, 200);

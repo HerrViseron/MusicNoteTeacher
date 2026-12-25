@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getSkillCatalog, getSkillWeight, selectSkill } from '../public/js/learning.js';
+import { getSkillCatalog, getSkillWeight, selectSkill } from '../docs/js/learning.js';
 import {
   generateChordBuildQuestion,
   generateChordQuestion,
@@ -8,7 +8,7 @@ import {
   generateNoteQuestion,
   generateRhythmQuestion,
   noteFromMidi
-} from '../public/js/music.js';
+} from '../docs/js/music.js';
 
 function seededRandom(seed = 123456) {
   let state = seed >>> 0;
