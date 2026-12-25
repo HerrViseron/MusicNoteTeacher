@@ -52,11 +52,13 @@ node server.mjs
 
 Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
 
-Der Workflow `.github/workflows/pages.yml` veröffentlicht diesen Ordner bei jedem Push auf `master` und auf manuelle Anfrage:
+Der Workflow `.github/workflows/pages.yml` ist vorbereitet, aber standardmäßig deaktiviert. Er hat keinen Push-Trigger; ein Merge nach `master` löst ihn daher nicht aus. Beide Jobs laufen außerdem nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` ausdrücklich auf `true` gesetzt ist. Ohne diese Variable werden auch manuell gestartete Jobs übersprungen.
 
-1. Öffne in GitHub **Settings → Pages**.
-2. Wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
-3. Pushe nach `master` oder starte den Workflow **Deploy GitHub Pages** unter **Actions** manuell.
+Sobald GitHub Pages für das Repository verfügbar ist – bei privaten Repositories abhängig vom Tarif – kann die Veröffentlichung so aktiviert werden:
+
+1. Öffne in GitHub **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
+2. Lege unter **Settings → Secrets and variables → Actions → Variables** die Variable `PAGES_DEPLOYMENT_ENABLED` mit dem Wert `true` an.
+3. Starte **Deploy GitHub Pages** unter **Actions** manuell. Ein automatischer Push-Trigger ist nicht eingerichtet.
 
 Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
 

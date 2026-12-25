@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 
-test('Pages workflow publishes public with relative assets and disclaimer', async () => {
+test('Pages workflow stays disabled and publishes public only after opt-in', async () => {
   const workflow = await readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /branches:\s*\n\s*- master/);
-  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /^on:\s*\n\s*workflow_dispatch:/m);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
+  const guard = "if: ${{ vars.PAGES_DEPLOYMENT_ENABLED == 'true' }}";
+  assert.equal(workflow.split(guard).length - 1, 2);
   assert.match(workflow, /uses: actions\/upload-pages-artifact@v3\s*\n\s*with:\s*\n\s*path: public/);
   assert.match(workflow, /uses: actions\/deploy-pages@v4/);
   assert.doesNotMatch(workflow, /path:\s*docs/);
