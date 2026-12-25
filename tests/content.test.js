@@ -60,6 +60,7 @@ test('rhythm explanations make durations and rests explicit', () => {
   const explanation = explainQuestion('rhythm', question);
   assert.match(explanation, /Pause/);
   assert.match(explanation, /Viertel/);
+  assert.match(explanation, /Viertel \(Pause\)/);
   assert.match(explanation, /1 – 2 – 3 – 4/);
   assert.throws(() => explainQuestion('unknown', {}), RangeError);
 });

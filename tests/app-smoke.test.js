@@ -82,7 +82,8 @@ test('application routes and learning interactions render without runtime errors
     ['#streak-value', new FakeElement()],
     ['#sound-button', new FakeElement()],
     ['#toast', new FakeElement()],
-    ['#bpm-value', new FakeElement()]
+    ['#bpm-value', new FakeElement()],
+    ['#count-position', new FakeElement()]
   ]);
   const documentListeners = new Map();
   const windowListeners = new Map();
@@ -201,10 +202,25 @@ test('application routes and learning interactions render without runtime errors
   assert.match(app.innerHTML, /Noch keine Tasten ausgewählt/);
 
   go('rhythm');
+  assert.match(app.innerHTML, /id="count-position"/);
+  assert.match(app.innerHTML, /rhythm-note-quarter/);
+  click({ action: 'select-rhythm', pattern: 'quarter-rest' });
+  assert.match(app.innerHTML, /rhythm-rest-quarter/);
+  assert.match(app.innerHTML, /Pause · 1\/4/);
+  click({ action: 'select-rhythm', pattern: 'eighth-rest' });
+  assert.match(app.innerHTML, /rhythm-rest-eighth/);
   click({ action: 'select-rhythm', pattern: 'halves' });
   assert.match(app.innerHTML, /Halbe Noten/);
+  assert.match(app.innerHTML, /rhythm-note-half/);
+  assert.doesNotMatch(app.innerHTML, /𝅗𝅥|𝄽/u);
   documentListeners.get('input')({ target: { id: 'bpm', value: '120' } });
   assert.equal(elements.get('#bpm-value').textContent, '120 BPM');
+  click({ action: 'toggle-rhythm' });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(app.innerHTML, /Stopp/);
+  assert.equal(elements.get('#count-position').textContent, 'Schlag 1 von 4');
+  click({ action: 'toggle-rhythm' });
+  assert.match(app.innerHTML, /Pattern starten/);
   click({ action: 'set-mode', module: 'rhythm', mode: 'practice' });
   assert.match(app.innerHTML, /Welchen Rhythmus hörst du/);
 

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/js/app.js && node --check public/js/audio.js && node --check public/js/content.js && node --check public/js/learning.js && node --check public/js/music.js && node --check public/js/piano.js && node --check public/js/staff.js && node --check public/js/storage.js"
+    "check": "node --check server.mjs && node --check public/js/app.js && node --check public/js/audio.js && node --check public/js/content.js && node --check public/js/learning.js && node --check public/js/music.js && node --check public/js/piano.js && node --check public/js/rhythm-view.js && node --check public/js/staff.js && node --check public/js/storage.js"
   },
   "engines": {
     "node": ">=18"
