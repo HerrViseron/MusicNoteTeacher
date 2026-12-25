@@ -203,7 +203,7 @@ test('application routes and learning interactions render without runtime errors
 
   go('rhythm');
   assert.match(app.innerHTML, /id="count-position"/);
-  assert.match(app.innerHTML, /rhythm-note-quarter/);
+  assert.match(app.innerHTML, /class="rhythm-symbol" aria-hidden="true">♩<\/span>/);
   click({ action: 'select-rhythm', pattern: 'quarter-rest' });
   assert.match(app.innerHTML, /rhythm-rest-quarter/);
   assert.match(app.innerHTML, /Pause · 1\/4/);
