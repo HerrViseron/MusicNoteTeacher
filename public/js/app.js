@@ -837,8 +837,11 @@ document.addEventListener('click', (event) => {
   if (action === 'play-note') void playMidi(learn.noteMidi);
   if (action === 'piano') handlePiano(Number(target.dataset.midi));
   if (action === 'select-interval') {
+    const scrollTop = document.querySelector('.interval-list')?.scrollTop;
     learn.intervalSemitones = Number(target.dataset.semitones);
     render();
+    const updatedList = document.querySelector('.interval-list');
+    if (updatedList && scrollTop !== undefined) updatedList.scrollTop = scrollTop;
     if (progress.settings.sound) void audio.playInterval([60, 60 + learn.intervalSemitones], learn.intervalHarmonic).catch((error) => showToast(error.message));
   }
   if (action === 'play-interval') {

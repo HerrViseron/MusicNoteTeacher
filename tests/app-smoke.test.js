@@ -166,6 +166,22 @@ test('application routes and learning interactions render without runtime errors
   assert.ok(Object.keys(savedProgress.learning.items).length > 0);
 
   go('intervals');
+  const previousList = new FakeElement();
+  const updatedList = new FakeElement();
+  previousList.scrollTop = 320;
+  updatedList.scrollTop = 0;
+  const intervalLists = [previousList, updatedList];
+  const querySelector = document.querySelector;
+  document.querySelector = (selector) => selector === '.interval-list'
+    ? intervalLists.shift() || null
+    : querySelector(selector);
+  try {
+    click({ action: 'select-interval', semitones: '12' });
+    assert.equal(updatedList.scrollTop, 320);
+    assert.match(app.innerHTML, /Oktave/);
+  } finally {
+    document.querySelector = querySelector;
+  }
   click({ action: 'set-mode', module: 'intervals', mode: 'practice' });
   assert.match(app.innerHTML, /Welches Intervall ist das/);
   click({ action: 'practice-interval-mode', harmonic: 'true' });
