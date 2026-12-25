@@ -3,6 +3,8 @@ import { accidentalSymbol, formatNote, staffSteps } from './music.js';
 const TOP = 30;
 const BOTTOM = 110;
 const SPACE = 20;
+const WIDTH = 324;
+const HEIGHT = 164;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -14,20 +16,25 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function xPercent(value) {
+  return (value / WIDTH * 100).toFixed(4);
+}
+
+function yPercent(value) {
+  return (value / HEIGHT * 100).toFixed(4);
+}
+
 export function staffY(note, clef = 'treble') {
   return BOTTOM - staffSteps(note, clef) * (SPACE / 2);
 }
 
 function ledgerLines(x, y) {
   const lines = [];
+  const markup = (lineY) => `<span class="ledger-line" style="left:${xPercent(x - 17)}%;top:${yPercent(lineY)}%;width:${xPercent(34)}%"></span>`;
   if (y > BOTTOM) {
-    for (let lineY = BOTTOM + SPACE; lineY <= y; lineY += SPACE) {
-      lines.push(`<line class="ledger-line" x1="${x - 17}" y1="${lineY}" x2="${x + 17}" y2="${lineY}" />`);
-    }
+    for (let lineY = BOTTOM + SPACE; lineY <= y; lineY += SPACE) lines.push(markup(lineY));
   } else if (y < TOP) {
-    for (let lineY = TOP - SPACE; lineY >= y; lineY -= SPACE) {
-      lines.push(`<line class="ledger-line" x1="${x - 17}" y1="${lineY}" x2="${x + 17}" y2="${lineY}" />`);
-    }
+    for (let lineY = TOP - SPACE; lineY >= y; lineY -= SPACE) lines.push(markup(lineY));
   }
   return lines.join('');
 }
@@ -44,7 +51,7 @@ function positionNotes(notes, clef, harmonic) {
     let previous = null;
     let direction = 1;
     for (const item of sorted) {
-      if (previous && Math.abs(item.y - previous.y) < SPACE / 2) {
+      if (previous && Math.abs(item.y - previous.y) <= SPACE / 2) {
         item.x += 19 * direction;
         direction *= -1;
       } else {
@@ -65,33 +72,31 @@ export function renderStaff(notes, {
 } = {}) {
   const staffLines = Array.from({ length: 5 }, (_, index) => {
     const y = TOP + index * SPACE;
-    return `<line class="staff-line" x1="22" y1="${y}" x2="302" y2="${y}" />`;
+    return `<span class="staff-line" style="top:${yPercent(y)}%"></span>`;
   }).join('');
   const clefSymbol = clef === 'bass' ? '𝄢' : '𝄞';
-  const clefMarkup = clef === 'bass'
-    ? `<text class="clef" x="38" y="91" font-size="72">${clefSymbol}</text>`
-    : `<text class="clef" x="35" y="116" font-size="94">${clefSymbol}</text>`;
+  const clefMarkup = `<span class="clef ${clef === 'bass' ? 'clef-bass' : 'clef-treble'}" aria-hidden="true">${clefSymbol}</span>`;
   const positioned = positionNotes(notes, clef, harmonic);
   const noteMarkup = positioned.map(({ note, x, y }) => {
     const stemUp = y >= 70;
-    const stemX = stemUp ? x + 7 : x - 7;
-    const stemEnd = stemUp ? y - 36 : y + 36;
     const accidental = accidentalSymbol(note.accidental);
     const displayedAccidental = noteSystem === 'de' && note.step === 6 && note.accidental === -1 ? '♭' : accidental;
     return `
       ${ledgerLines(x, y)}
-      ${displayedAccidental ? `<text class="accidental" x="${x - 25}" y="${y + 6}" text-anchor="middle">${displayedAccidental}</text>` : ''}
-      <ellipse class="note-head" cx="${x}" cy="${y}" rx="8.5" ry="6.2" transform="rotate(-18 ${x} ${y})" />
-      <line class="note-stem" x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEnd}" />
-      ${showNames ? `<text class="note-label" x="${x}" y="151" text-anchor="middle">${escapeHtml(formatNote(note, noteSystem, true))}</text>` : ''}
+      <span class="staff-note" style="left:${xPercent(x)}%;top:${yPercent(y)}%">
+        ${displayedAccidental ? `<span class="accidental" aria-hidden="true">${displayedAccidental}</span>` : ''}
+        <span class="note-head" aria-hidden="true"></span>
+        <span class="note-stem ${stemUp ? 'is-up' : 'is-down'}" aria-hidden="true"></span>
+      </span>
+      ${showNames ? `<span class="note-label" style="left:${xPercent(x)}%;top:${yPercent(151)}%">${escapeHtml(formatNote(note, noteSystem, true))}</span>` : ''}
     `;
   }).join('');
 
-  return `<svg class="staff" viewBox="0 0 324 164" role="img" aria-label="${escapeHtml(label)}" xmlns="http://www.w3.org/2000/svg">
+  return `<div class="staff" role="img" aria-label="${escapeHtml(label)}">
     ${staffLines}
     ${clefMarkup}
     ${noteMarkup}
-  </svg>`;
+  </div>`;
 }
 
 export function describeStaffPosition(note, clef = 'treble') {

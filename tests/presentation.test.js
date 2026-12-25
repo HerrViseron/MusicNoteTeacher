@@ -14,11 +14,16 @@ test('staff Y positions include ledger lines above and below', () => {
   assert.equal(describeStaffPosition(noteFromMidi(65), 'treble'), 'in einem Zwischenraum');
 });
 
-test('staff SVG renders lines, notes, labels and ledger lines', () => {
+test('staff HTML renders lines, notes, labels and ledger lines without SVG', () => {
   const middleC = renderStaff([noteFromMidi(60)], { showNames: true, label: 'Middle C' });
+  assert.match(middleC, /^<div class="staff"/);
+  assert.doesNotMatch(middleC, /<svg/);
   assert.equal((middleC.match(/class="staff-line"/g) || []).length, 5);
   assert.match(middleC, /class="ledger-line"/);
   assert.match(middleC, /class="note-head"/);
+  assert.match(middleC, /class="note-stem is-up"/);
+  assert.match(middleC, /class="clef clef-treble"/);
+  assert.match(middleC, /left:53.7037%;top:79.2683%/);
   assert.match(middleC, />C4</);
   assert.match(middleC, /aria-label="Middle C"/);
 
@@ -27,6 +32,25 @@ test('staff SVG renders lines, notes, labels and ledger lines', () => {
   const escaped = renderStaff([], { label: '<script>"' });
   assert.doesNotMatch(escaped, /<script>/);
   assert.match(escaped, /&lt;script&gt;/);
+});
+
+test('staff HTML preserves clefs, accidentals, and harmonic note positions', () => {
+  const bass = renderStaff([noteFromMidi(43)], { clef: 'bass' });
+  assert.match(bass, /class="clef clef-bass"/);
+  assert.match(bass, /𝄢/);
+  assert.doesNotMatch(bass, /<svg/);
+
+  const harmonic = renderStaff([noteFromMidi(60), noteFromMidi(61, true)], {
+    harmonic: true,
+    noteSystem: 'int',
+    showNames: true
+  });
+  assert.equal((harmonic.match(/class="staff-note"/g) || []).length, 2);
+  assert.match(harmonic, /class="accidental"/);
+  assert.match(harmonic, /♭/);
+  assert.match(harmonic, />D♭4</);
+  assert.match(harmonic, />C4</);
+  assert.match(harmonic, /left:59.5679%;top:79.2683%/);
 });
 
 test('piano layout counts white keys and positions black keys', () => {
