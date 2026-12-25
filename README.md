@@ -10,7 +10,17 @@ Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Da
 - **Rhythmus:** Notenwerte und Pausen in 4/4, einstellbares Metronom von 40 bis 200 BPM und Rhythmus-Hörtraining
 - **Lernbibliothek:** kompakte Referenz zu Notensystem, Intervallen, Akkordformeln und Notenwerten
 
-Jede Trainingsrunde umfasst zehn Fragen mit direktem Feedback. Tagesziel, Trefferquote, Übungsserie und Modulergebnisse werden ausschließlich im `localStorage` des Browsers gespeichert. Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
+Jede Trainingsrunde umfasst zehn Fragen mit direktem Feedback und einer kurzen Erklärung. Aufklappbare Lernkarten fassen vor jeder Runde die notwendigen Grundlagen, Merksätze und Fachbegriffe zusammen. Tagesziel, Trefferquote, Übungsserie und Modulergebnisse werden ausschließlich im `localStorage` des Browsers gespeichert. Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
+
+## Adaptives Lernen
+
+Die Fragenauswahl verwendet einen vollständigen Katalog an Lernkarten statt unabhängiger Zufallswürfe:
+
+- Neue sowie fehleranfällige und fällige Karten haben ein höheres Auswahlgewicht.
+- Die unmittelbar vorherige Karte wird innerhalb einer Runde nicht wiederholt; die letzten sechs Karten werden zusätzlich abgeschwächt.
+- Richtige Antworten erhöhen die Leitner-Stufe und damit den Wiederholungsabstand: 2 Minuten, 10 Minuten, 1 Stunde, 24 Stunden und zuletzt 3 Tage.
+- Fehler setzen die Stufe zurück und machen die Karte zeitnah wieder fällig.
+- Lernhistorie und bestehende Fortschritte bleiben lokal erhalten und werden beim Laden validiert.
 
 ## Schnellstart
 
@@ -43,7 +53,7 @@ npm test
 npm run check
 ```
 
-Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie decken Musiktheorie, Fragengenerierung, Notensystem- und Klavierdarstellung, Fortschrittspeicherung sowie den HTTP-Server ab.
+Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie decken Musiktheorie, adaptive Fragengenerierung, Wiederholungsabstände, Lerninhalte, Notensystem- und Klavierdarstellung, Fortschrittspeicherung, Anwendungsinteraktionen sowie den HTTP-Server ab.
 
 ## Bedienung
 
@@ -59,6 +69,8 @@ Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie 
 public/               Komplette statische Web-App
   js/app.js           Navigation, Lernmodi und Interaktion
   js/audio.js         Synthetik und Rhythmus-Wiedergabe
+  js/content.js       Lernkarten und antwortbezogene Erklärungen
+  js/learning.js      Adaptiver Lernkarten-Katalog und Auswahl
   js/music.js         Musiktheorie und Fragengenerierung
   js/piano.js         Klaviaturdarstellung
   js/staff.js         Notensystem als SVG

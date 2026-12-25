@@ -975,6 +975,137 @@ p {
   font-size: 0.78rem;
 }
 
+.learning-guide {
+  padding: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.learning-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.learning-guide > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide-summary-copy strong {
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.guide-summary-copy small {
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.guide-toggle {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.guide-toggle::before {
+  content: "+";
+}
+
+.learning-guide[open] > summary .guide-toggle::before {
+  content: "−";
+}
+
+.guide-content {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.guide-steps {
+  margin: 16px 0;
+  padding-left: 22px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.guide-steps li {
+  padding-left: 3px;
+}
+
+.guide-steps li + li {
+  margin-top: 8px;
+}
+
+.guide-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 0;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}
+
+.guide-memory strong {
+  color: var(--primary-strong);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.guide-more {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+}
+
+.guide-more > summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.guide-more dl {
+  margin: 12px 0 0;
+}
+
+.guide-more dl > div + div {
+  margin-top: 12px;
+}
+
+.guide-more dt {
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.guide-more dd {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.55;
+}
+
 .staff-panel {
   display: grid;
   min-height: 230px;
@@ -1442,6 +1573,7 @@ p {
 
 .feedback {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -1478,6 +1610,25 @@ p {
 
 .feedback .button {
   flex: 0 0 auto;
+}
+
+.answer-explanation {
+  flex: 0 0 100%;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.answer-explanation strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.answer-explanation p {
+  margin: 5px 0 0;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.55;
 }
 
 .score-row {
