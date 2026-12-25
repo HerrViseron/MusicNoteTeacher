@@ -18,3 +18,18 @@ test('Pages workflow stays disabled and publishes public only after opt-in', asy
   assert.match(html, /href="\.\/styles.css"/);
   assert.match(html, /AI-generiert/);
 });
+
+test('disclaimer follows the local note and has a responsive content fallback', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
+  const localNoteIndex = html.indexOf('100 % lokal. Ohne Konto.');
+  const sidebarDisclaimerIndex = html.indexOf('app-disclaimer sidebar-disclaimer');
+  const sidebarEndIndex = html.indexOf('</aside>');
+
+  assert.ok(localNoteIndex >= 0);
+  assert.ok(sidebarDisclaimerIndex > localNoteIndex);
+  assert.ok(sidebarDisclaimerIndex < sidebarEndIndex);
+  assert.match(html, /app-disclaimer content-disclaimer/);
+  assert.doesNotMatch(css, /\.app-disclaimer\s*\{[^}]*position:\s*fixed/s);
+  assert.match(css, /@media \(max-width: 1180px\)[\s\S]*?\.content-disclaimer\s*\{\s*display: flex;\s*\}/);
+});
