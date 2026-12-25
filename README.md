@@ -74,7 +74,7 @@ public/               Komplette statische Web-App
   js/music.js         Musiktheorie und Fragengenerierung
   js/piano.js         Klaviaturdarstellung
   js/rhythm-view.js   Rhythmussymbole, SVG-Fallbacks und Zählanzeige
-  js/staff.js         Notensystem als SVG
+  js/staff.js         Notensystem als skalierbares HTML/CSS
   js/storage.js       Lokale Einstellungen und Fortschritte
 server.mjs            Optionaler statischer Server ohne Dependencies
 tests/                Automatisierte Tests
