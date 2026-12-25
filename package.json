@@ -1,0 +1,15 @@
+{
+  "name": "music-note-teacher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Abhängigkeitsfreie Web-App zum Lernen von Noten, Intervallen, Akkorden und Rhythmus",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "check": "node --check server.mjs && node --check public/js/app.js && node --check public/js/audio.js && node --check public/js/music.js && node --check public/js/piano.js && node --check public/js/staff.js && node --check public/js/storage.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

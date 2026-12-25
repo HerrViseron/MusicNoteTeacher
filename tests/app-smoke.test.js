@@ -1,0 +1,189 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+class FakeClassList {
+  toggle() {}
+  add() {}
+  remove() {}
+}
+
+class FakeElement {
+  constructor() {
+    this.innerHTML = '';
+    this.textContent = '';
+    this.dataset = {};
+    this.classList = new FakeClassList();
+    this.listeners = new Map();
+    this.open = false;
+    this.elements = {};
+  }
+
+  setAttribute() {}
+  removeAttribute() {}
+  focus() {}
+  scrollTo() {}
+  showModal() { this.open = true; }
+  close() { this.open = false; }
+
+  addEventListener(type, listener) {
+    this.listeners.set(type, listener);
+  }
+}
+
+class FakeParam {
+  constructor() {
+    this.value = 0;
+  }
+
+  setValueAtTime() {}
+  exponentialRampToValueAtTime() {}
+}
+
+class FakeNode {
+  constructor() {
+    this.gain = new FakeParam();
+    this.frequency = new FakeParam();
+  }
+
+  connect() {}
+  disconnect() {}
+}
+
+class FakeOscillator extends FakeNode {
+  start() {}
+  stop() {
+    if (this.onended) queueMicrotask(() => this.onended());
+  }
+}
+
+class FakeAudioContext {
+  constructor() {
+    this.state = 'running';
+    this.currentTime = 0;
+    this.destination = new FakeNode();
+  }
+
+  createGain() {
+    return new FakeNode();
+  }
+
+  createOscillator() {
+    return new FakeOscillator();
+  }
+
+  async resume() {}
+}
+
+test('application routes and learning interactions render without runtime errors', async () => {
+  const elements = new Map([
+    ['#app', new FakeElement()],
+    ['#settings-dialog', new FakeElement()],
+    ['#settings-form', new FakeElement()],
+    ['#streak-value', new FakeElement()],
+    ['#sound-button', new FakeElement()],
+    ['#toast', new FakeElement()],
+    ['#bpm-value', new FakeElement()]
+  ]);
+  const documentListeners = new Map();
+  const windowListeners = new Map();
+  const stored = new Map();
+
+  globalThis.localStorage = {
+    getItem(key) { return stored.get(key) ?? null; },
+    setItem(key, value) { stored.set(key, value); }
+  };
+  globalThis.AudioContext = FakeAudioContext;
+  globalThis.document = {
+    documentElement: new FakeElement(),
+    querySelector(selector) { return elements.get(selector) || null; },
+    querySelectorAll() { return []; },
+    addEventListener(type, listener) { documentListeners.set(type, listener); }
+  };
+  globalThis.window = {
+    location: { hash: '#/overview' },
+    history: { replaceState() {} },
+    matchMedia() { return { matches: false, addEventListener() {} }; },
+    addEventListener(type, listener) { windowListeners.set(type, listener); },
+    scrollTo() {},
+    confirm() { return true; }
+  };
+
+  const settingsForm = elements.get('#settings-form');
+  settingsForm.elements = {
+    noteSystem: { value: '' },
+    dailyGoal: { value: '' },
+    theme: { value: '' },
+    sound: { checked: false }
+  };
+
+  await import('../public/js/app.js');
+  const app = elements.get('#app');
+  assert.match(app.innerHTML, /Deine Lernbereiche/);
+
+  const go = (route) => {
+    window.location.hash = `#/${route}`;
+    windowListeners.get('hashchange')();
+  };
+  const click = (dataset) => {
+    const target = { dataset, closest: () => target };
+    documentListeners.get('click')({ target });
+  };
+
+  const routeMarkers = {
+    notes: 'DEINE NOTE',
+    intervals: 'AKTUELLES INTERVALL',
+    chords: 'Akkord anhören',
+    rhythm: 'Pattern starten',
+    library: 'Akkordformeln'
+  };
+  for (const [route, marker] of Object.entries(routeMarkers)) {
+    go(route);
+    assert.match(app.innerHTML, new RegExp(marker));
+  }
+
+  go('notes');
+  click({ action: 'set-mode', module: 'notes', mode: 'practice' });
+  assert.match(app.innerHTML, /Welche Note siehst du/);
+  for (let index = 0; index < 10; index += 1) {
+    click({ action: 'answer', module: 'notes', index: '0' });
+    assert.match(app.innerHTML, /id="feedback"/);
+    click({ action: 'next', module: 'notes' });
+  }
+  assert.match(app.innerHTML, /RUNDE GESCHAFFT/);
+  assert.match(app.innerHTML, /von 10 richtig/);
+
+  go('intervals');
+  click({ action: 'set-mode', module: 'intervals', mode: 'practice' });
+  assert.match(app.innerHTML, /Welches Intervall ist das/);
+  click({ action: 'practice-interval-mode', harmonic: 'true' });
+  assert.match(app.innerHTML, /Töne zusammen/);
+
+  go('chords');
+  click({ action: 'set-mode', module: 'chords', mode: 'practice' });
+  assert.match(app.innerHTML, /Welchen Akkord hörst du/);
+  click({ action: 'set-mode', module: 'chords', mode: 'build' });
+  assert.match(app.innerHTML, /DIESEN AKKORD AUF DEM KLAVIER BAUEN/);
+  click({ action: 'piano', midi: '60' });
+  assert.match(app.innerHTML, /Ausgewählt:/);
+  click({ action: 'check-chord' });
+  assert.match(app.innerHTML, /Nächster Akkord/);
+  click({ action: 'next-chord' });
+  assert.match(app.innerHTML, /Noch keine Tasten ausgewählt/);
+
+  go('rhythm');
+  click({ action: 'select-rhythm', pattern: 'halves' });
+  assert.match(app.innerHTML, /Halbe Noten/);
+  documentListeners.get('input')({ target: { id: 'bpm', value: '120' } });
+  assert.equal(elements.get('#bpm-value').textContent, '120 BPM');
+  click({ action: 'set-mode', module: 'rhythm', mode: 'practice' });
+  assert.match(app.innerHTML, /Welchen Rhythmus hörst du/);
+
+  go('library');
+  click({ action: 'open-settings' });
+  assert.equal(elements.get('#settings-dialog').open, true);
+  assert.equal(settingsForm.elements.noteSystem.value, 'de');
+  click({ action: 'close-settings' });
+  assert.equal(elements.get('#settings-dialog').open, false);
+
+  await new Promise((resolve) => setImmediate(resolve));
+});
