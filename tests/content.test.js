@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { explainQuestion, getLearningGuide } from '../docs/js/content.js';
+import { explainQuestion, getLearningGuide } from '../public/js/content.js';
 import {
   generateChordQuestion,
   generateIntervalQuestion,
   generateNoteQuestion,
   generateRhythmQuestion
-} from '../docs/js/music.js';
+} from '../public/js/music.js';
 
 const modules = ['notes', 'intervals', 'chords', 'rhythm'];
 

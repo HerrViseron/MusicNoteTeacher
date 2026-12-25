@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const defaultPublicDir = fileURLToPath(new URL('./docs', import.meta.url));
+const defaultPublicDir = fileURLToPath(new URL('./public', import.meta.url));
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],

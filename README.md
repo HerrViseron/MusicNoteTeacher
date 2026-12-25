@@ -40,7 +40,7 @@ PORT=8080 npm start
 
 ## Selbst hosten
 
-Der Ordner `docs/` enthält die komplette Anwendung. Er kann unverändert von einem beliebigen statischen Webserver ausgeliefert werden. Es sind weder serverseitiger Code noch eine Datenbank oder ein Build-Prozess erforderlich. Die Navigation verwendet Hash-Routen, daher sind keine zusätzlichen Rewrite-Regeln nötig.
+Der Ordner `public/` enthält die komplette Anwendung. Er kann unverändert von einem beliebigen statischen Webserver ausgeliefert werden. Es sind weder serverseitiger Code noch eine Datenbank oder ein Build-Prozess erforderlich. Die Navigation verwendet Hash-Routen, daher sind keine zusätzlichen Rewrite-Regeln nötig.
 
 Für den mitgelieferten schlanken Node-Server:
 
@@ -50,13 +50,15 @@ node server.mjs
 
 ## GitHub Pages
 
-Die Anwendung liegt in `docs/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+
+Der Workflow `.github/workflows/pages.yml` veröffentlicht diesen Ordner bei jedem Push auf `master` und auf manuelle Anfrage:
 
 1. Öffne in GitHub **Settings → Pages**.
-2. Wähle unter **Build and deployment → Source** die Option **Deploy from a branch**.
-3. Wähle als Branch **`master`** und als Ordner **`/docs`**, dann speichere.
+2. Wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
+3. Pushe nach `master` oder starte den Workflow **Deploy GitHub Pages** unter **Actions** manuell.
 
-Die Datei `docs/.nojekyll` deaktiviert Jekyll. Ein eigener Workflow oder Build-Schritt ist nicht erforderlich.
+Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
 
 ## Tests und Prüfungen
 
@@ -78,8 +80,10 @@ Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie 
 ## Projektstruktur
 
 ```text
-docs/                 Statische Web-App und GitHub-Pages-Quelle
+public/               Statische Web-App und GitHub-Pages-Quelle
   .nojekyll           Deaktiviert Jekyll für GitHub Pages
+  index.html          Anwendungsgerüst und Transparenzhinweis
+  styles.css          Responsives Layout
   js/app.js           Navigation, Lernmodi und Interaktion
   js/audio.js         Synthetik und Rhythmus-Wiedergabe
   js/content.js       Lernkarten und antwortbezogene Erklärungen
@@ -89,6 +93,8 @@ docs/                 Statische Web-App und GitHub-Pages-Quelle
   js/rhythm-view.js   Rhythmussymbole, SVG-Fallbacks und Zählanzeige
   js/staff.js         Notensystem als skalierbares HTML/CSS
   js/storage.js       Lokale Einstellungen und Fortschritte
+.github/workflows/
+  pages.yml           Deployment-Workflow für GitHub Pages
 server.mjs            Optionaler statischer Server ohne Dependencies
 tests/                Automatisierte Tests
 ```

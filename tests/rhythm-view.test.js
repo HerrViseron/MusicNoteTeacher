@@ -5,7 +5,7 @@ import {
   countPositions,
   rhythmSymbol,
   updateCountDisplay
-} from '../docs/js/rhythm-view.js';
+} from '../public/js/rhythm-view.js';
 
 test('well supported note values keep their original typographic symbols', () => {
   assert.equal(rhythmSymbol({ duration: 0.5, rest: false }), '♪');

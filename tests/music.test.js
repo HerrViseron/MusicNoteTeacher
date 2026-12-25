@@ -19,7 +19,7 @@ import {
   noteFromMidi,
   rhythmDuration,
   staffSteps
-} from '../docs/js/music.js';
+} from '../public/js/music.js';
 
 function seededRandom(seed = 123456) {
   let state = seed >>> 0;
