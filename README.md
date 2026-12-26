@@ -107,4 +107,4 @@ Die Anwendung lädt keine externen Schriften, Skripte, Bilder oder Audiodateien.
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Sie erlaubt Nutzung, Veränderung und Weitergabe – auch kommerziell – sofern der Copyright- und Lizenzhinweis erhalten bleibt. Der AI-Hinweis bleibt als Transparenzangabe erhalten und ist keine zusätzliche Lizenzbedingung.
+Der Code steht unter der [MIT-Lizenz](LICENSE).
