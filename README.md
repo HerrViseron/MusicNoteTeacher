@@ -50,17 +50,29 @@ node server.mjs
 
 ## GitHub Pages
 
-Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie sowohl unter einer Projekt-URL als auch unter einer eigenen Domain.
 
-Der Workflow `.github/workflows/pages.yml` ist vorbereitet, aber standardmäßig deaktiviert. Er hat keinen Push-Trigger; ein Merge nach `master` löst ihn daher nicht aus. Beide Jobs laufen außerdem nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` ausdrücklich auf `true` gesetzt ist. Ohne diese Variable werden auch manuell gestartete Jobs übersprungen.
+Der Workflow `.github/workflows/pages.yml` veröffentlicht diesen Ordner manuell. Beide Jobs laufen nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt ist. Ein automatischer Push-Trigger ist nicht eingerichtet.
 
-Sobald GitHub Pages für das Repository verfügbar ist – bei privaten Repositories abhängig vom Tarif – kann die Veröffentlichung so aktiviert werden:
+### Veröffentlichung
 
 1. Öffne in GitHub **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
 2. Lege unter **Settings → Secrets and variables → Actions → Variables** die Variable `PAGES_DEPLOYMENT_ENABLED` mit dem Wert `true` an.
-3. Starte **Deploy GitHub Pages** unter **Actions** manuell. Ein automatischer Push-Trigger ist nicht eingerichtet.
+3. Starte **Deploy GitHub Pages** unter **Actions** manuell.
 
 Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
+
+### Custom Domain
+
+Für die Produktivseite ist `notes.viseron.de` vorgesehen. Die Domain wird unter **Settings → Pages → Custom domain** in GitHub gespeichert. Da die Seite über einen custom GitHub Actions Workflow veröffentlicht wird, ist keine `CNAME`-Datei erforderlich; eine vorhandene Datei wird von GitHub ignoriert.
+
+Die Reihenfolge ist wichtig: Speichere die Domain zuerst in GitHub und erstelle danach den DNS-Eintrag bei Cloudflare:
+
+| Typ | Name | Ziel | Proxy-Status |
+| --- | --- | --- | --- |
+| CNAME | `notes` | `herrviseron.github.io` | **DNS only** (graue Wolke) |
+
+Der Cloudflare-Proxy sollte für GitHub Pages deaktiviert bleiben, damit Domain-Prüfung und HTTPS-Zertifikatserstellung direkt über GitHub erfolgen können. Nach erfolgreicher Einrichtung kann **Enforce HTTPS** aktiviert werden. Falls CAA-Einträge vorhanden sind, muss `letsencrypt.org` erlaubt sein.
 
 ## Tests und Prüfungen
 

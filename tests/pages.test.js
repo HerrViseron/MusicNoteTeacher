@@ -33,3 +33,11 @@ test('disclaimer follows the local note and has a responsive content fallback', 
   assert.doesNotMatch(css, /\.app-disclaimer\s*\{[^}]*position:\s*fixed/s);
   assert.match(css, /@media \(max-width: 1180px\)[\s\S]*?\.content-disclaimer\s*\{\s*display: flex;\s*\}/);
 });
+
+test('custom domain documentation matches Actions and Cloudflare requirements', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /notes\.viseron\.de/);
+  assert.match(readme, /keine `CNAME`-Datei erforderlich/);
+  assert.match(readme, /Speichere die Domain zuerst in GitHub/);
+  assert.match(readme, /\| CNAME \| `notes` \| `herrviseron\.github\.io` \| \*\*DNS only\*\* \(graue Wolke\) \|/);
+});
