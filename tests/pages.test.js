@@ -37,7 +37,7 @@ test('disclaimer follows the local note and has a responsive content fallback', 
 test('Pages documentation links to the online app without custom domain setup', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const pagesSection = readme.split('## GitHub Pages\n')[1]?.split('## Tests und Prüfungen')[0] ?? '';
-  assert.match(readme, /^\*\*\[Online-Version starten\]\(https:\/\/notes\.viseron\.de\/\)\*\*$/m);
+  assert.match(readme, /^Die Online-Version findest du unter https:\/\/notes\.viseron\.de$/m);
   assert.match(pagesSection, /GitHub Actions/);
   assert.doesNotMatch(pagesSection, /Custom Domain|Cloudflare|CNAME|notes\.viseron\.de/);
 });

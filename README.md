@@ -2,7 +2,7 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
-**[Online-Version starten](https://notes.viseron.de/)**
+Die Online-Version findest du unter https://notes.viseron.de
 
 > **Transparenzhinweis:** Dieses Projekt ist AI-generiert und für persönliche Übungszwecke gedacht. Die Nutzungsrechte am Code regelt die MIT-Lizenz; Rechte Dritter bleiben unberührt.
 
