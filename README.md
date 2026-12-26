@@ -2,6 +2,8 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
+Die Online-Version findest du unter https://notes.viseron.de
+
 > **Transparenzhinweis:** Dieses Projekt ist AI-generiert und für persönliche Übungszwecke gedacht. Die Nutzungsrechte am Code regelt die MIT-Lizenz; Rechte Dritter bleiben unberührt.
 
 ## Lernbereiche
@@ -50,17 +52,9 @@ node server.mjs
 
 ## GitHub Pages
 
-Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie auch unter einer Projekt-URL wie `https://<user>.github.io/MusicNoteTeacher/`.
+Die statische Anwendung in `public/` kann mit GitHub Pages veröffentlicht werden. Relative Pfade und Hash-Routen benötigen keine serverseitigen Rewrite-Regeln.
 
-Der Workflow `.github/workflows/pages.yml` ist vorbereitet, aber standardmäßig deaktiviert. Er hat keinen Push-Trigger; ein Merge nach `master` löst ihn daher nicht aus. Beide Jobs laufen außerdem nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` ausdrücklich auf `true` gesetzt ist. Ohne diese Variable werden auch manuell gestartete Jobs übersprungen.
-
-Sobald GitHub Pages für das Repository verfügbar ist – bei privaten Repositories abhängig vom Tarif – kann die Veröffentlichung so aktiviert werden:
-
-1. Öffne in GitHub **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
-2. Lege unter **Settings → Secrets and variables → Actions → Variables** die Variable `PAGES_DEPLOYMENT_ENABLED` mit dem Wert `true` an.
-3. Starte **Deploy GitHub Pages** unter **Actions** manuell. Ein automatischer Push-Trigger ist nicht eingerichtet.
-
-Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
+Für die Veröffentlichung wählst du in **Settings → Pages** als Source **GitHub Actions** und startest den Workflow `.github/workflows/pages.yml` anschließend unter **Actions** manuell. Dafür muss die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt sein. Ein lokaler Build-Schritt ist nicht erforderlich; ein automatischer Push-Trigger ist nicht eingerichtet.
 
 ## Tests und Prüfungen
 
