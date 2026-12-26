@@ -54,7 +54,7 @@ node server.mjs
 
 Die statische Anwendung in `public/` kann mit GitHub Pages veröffentlicht werden. Relative Pfade und Hash-Routen benötigen keine serverseitigen Rewrite-Regeln.
 
-Für die Veröffentlichung wählst du in **Settings → Pages** als Source **GitHub Actions**. Der Workflow `.github/workflows/pages.yml` wird danach bei jedem Push auf `master` sowie manuell unter **Actions** ausgeführt, sofern die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt ist. Ein lokaler Build-Schritt ist nicht erforderlich.
+Für die Veröffentlichung wählst du in **Settings → Pages** als Source **GitHub Actions**. Der Workflow `.github/workflows/pages.yml` wird danach bei jedem Push auf `master` sowie manuell unter **Actions** ausgeführt, sofern die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt ist. Ein lokaler Build-Schritt ist nicht erforderlich. Beim Deployment wird der Commit-Hash in der Sidebar eingetragen; der vollständige Hash ist dort als Tooltip hinterlegt.
 
 ## Tests und Prüfungen
 
