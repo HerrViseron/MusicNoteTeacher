@@ -13,7 +13,7 @@ test('MIT license and project notices are consistent', async () => {
   assert.match(license, /Permission is hereby granted, free of charge/);
   assert.match(license, /to use, copy, modify, merge, publish, distribute, sublicense, and\/or sell/);
   assert.match(license, /THE SOFTWARE IS PROVIDED "AS IS"/);
-  assert.match(readme, /\[MIT-Lizenz\]\(LICENSE\)/);
+  assert.match(readme, /## Lizenz\n\nDer Code steht unter der \[MIT-Lizenz\]\(LICENSE\)\.\n$/);
   assert.match(readme, /Rechte Dritter bleiben unberührt/);
   assert.doesNotMatch(readme, /nicht kommerziell|keine kommerzielle Nutzung/i);
   assert.doesNotMatch(html, /keine kommerzielle Nutzung/i);
