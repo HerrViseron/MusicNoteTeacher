@@ -2,6 +2,8 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
+**[Online-Version starten](https://notes.viseron.de/)**
+
 > **Transparenzhinweis:** Dieses Projekt ist AI-generiert und für persönliche Übungszwecke gedacht. Die Nutzungsrechte am Code regelt die MIT-Lizenz; Rechte Dritter bleiben unberührt.
 
 ## Lernbereiche
@@ -50,29 +52,9 @@ node server.mjs
 
 ## GitHub Pages
 
-Die Anwendung bleibt in `public/` und verwendet relative Pfade. Dadurch funktioniert sie sowohl unter einer Projekt-URL als auch unter einer eigenen Domain.
+Die statische Anwendung in `public/` kann mit GitHub Pages veröffentlicht werden. Relative Pfade und Hash-Routen benötigen keine serverseitigen Rewrite-Regeln.
 
-Der Workflow `.github/workflows/pages.yml` veröffentlicht diesen Ordner manuell. Beide Jobs laufen nur, wenn die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt ist. Ein automatischer Push-Trigger ist nicht eingerichtet.
-
-### Veröffentlichung
-
-1. Öffne in GitHub **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**.
-2. Lege unter **Settings → Secrets and variables → Actions → Variables** die Variable `PAGES_DEPLOYMENT_ENABLED` mit dem Wert `true` an.
-3. Starte **Deploy GitHub Pages** unter **Actions** manuell.
-
-Ein lokaler Build-Schritt ist nicht erforderlich. Die Datei `public/.nojekyll` deaktiviert Jekyll.
-
-### Custom Domain
-
-Für die Produktivseite ist `notes.viseron.de` vorgesehen. Die Domain wird unter **Settings → Pages → Custom domain** in GitHub gespeichert. Da die Seite über einen custom GitHub Actions Workflow veröffentlicht wird, ist keine `CNAME`-Datei erforderlich; eine vorhandene Datei wird von GitHub ignoriert.
-
-Die Reihenfolge ist wichtig: Speichere die Domain zuerst in GitHub und erstelle danach den DNS-Eintrag bei Cloudflare:
-
-| Typ | Name | Ziel | Proxy-Status |
-| --- | --- | --- | --- |
-| CNAME | `notes` | `herrviseron.github.io` | **DNS only** (graue Wolke) |
-
-Der Cloudflare-Proxy sollte für GitHub Pages deaktiviert bleiben, damit Domain-Prüfung und HTTPS-Zertifikatserstellung direkt über GitHub erfolgen können. Nach erfolgreicher Einrichtung kann **Enforce HTTPS** aktiviert werden. Falls CAA-Einträge vorhanden sind, muss `letsencrypt.org` erlaubt sein.
+Für die Veröffentlichung wählst du in **Settings → Pages** als Source **GitHub Actions** und startest den Workflow `.github/workflows/pages.yml` anschließend unter **Actions** manuell. Dafür muss die Actions-Variable `PAGES_DEPLOYMENT_ENABLED` auf `true` gesetzt sein. Ein lokaler Build-Schritt ist nicht erforderlich; ein automatischer Push-Trigger ist nicht eingerichtet.
 
 ## Tests und Prüfungen
 

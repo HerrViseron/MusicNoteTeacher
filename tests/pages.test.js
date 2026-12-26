@@ -34,10 +34,10 @@ test('disclaimer follows the local note and has a responsive content fallback', 
   assert.match(css, /@media \(max-width: 1180px\)[\s\S]*?\.content-disclaimer\s*\{\s*display: flex;\s*\}/);
 });
 
-test('custom domain documentation matches Actions and Cloudflare requirements', async () => {
+test('Pages documentation links to the online app without custom domain setup', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
-  assert.match(readme, /notes\.viseron\.de/);
-  assert.match(readme, /keine `CNAME`-Datei erforderlich/);
-  assert.match(readme, /Speichere die Domain zuerst in GitHub/);
-  assert.match(readme, /\| CNAME \| `notes` \| `herrviseron\.github\.io` \| \*\*DNS only\*\* \(graue Wolke\) \|/);
+  const pagesSection = readme.split('## GitHub Pages\n')[1]?.split('## Tests und Prüfungen')[0] ?? '';
+  assert.match(readme, /^\*\*\[Online-Version starten\]\(https:\/\/notes\.viseron\.de\/\)\*\*$/m);
+  assert.match(pagesSection, /GitHub Actions/);
+  assert.doesNotMatch(pagesSection, /Custom Domain|Cloudflare|CNAME|notes\.viseron\.de/);
 });
