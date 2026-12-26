@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 
-test('Pages workflow stays disabled and publishes public only after opt-in', async () => {
+test('Pages workflow deploys public on master pushes after opt-in', async () => {
   const workflow = await readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /^on:\s*\n\s*workflow_dispatch:/m);
-  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /^on:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s+master\s*\n\s*workflow_dispatch:/m);
   const guard = "if: ${{ vars.PAGES_DEPLOYMENT_ENABLED == 'true' }}";
   assert.equal(workflow.split(guard).length - 1, 2);
-  assert.match(workflow, /uses: actions\/upload-pages-artifact@v3\s*\n\s*with:\s*\n\s*path: public/);
-  assert.match(workflow, /uses: actions\/deploy-pages@v4/);
+  assert.match(workflow, /uses: actions\/checkout@v7/);
+  assert.match(workflow, /uses: actions\/configure-pages@v6/);
+  assert.match(workflow, /uses: actions\/upload-pages-artifact@v5\s*\n\s*with:\s*\n\s*path: public/);
+  assert.match(workflow, /uses: actions\/deploy-pages@v5/);
+  assert.doesNotMatch(workflow, /actions\/(?:checkout@v4|configure-pages@v5|upload-pages-artifact@v3|deploy-pages@v4)/);
   assert.doesNotMatch(workflow, /path:\s*docs/);
 
   await access(new URL('../public/.nojekyll', import.meta.url));
