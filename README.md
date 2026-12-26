@@ -2,7 +2,7 @@
 
 Eine lokale, intuitive Webanwendung zum Lernen und Trainieren von Musiknoten. Das Frontend benötigt keine Packages, keinen Build-Schritt, kein Konto und keine externen Webdienste.
 
-> **Transparenzhinweis:** Dieses Projekt ist AI-generiert. Es ist für persönliche, nicht kommerzielle Übungszwecke gedacht; eine kommerzielle Nutzung ist nicht vorgesehen.
+> **Transparenzhinweis:** Dieses Projekt ist AI-generiert und für persönliche Übungszwecke gedacht. Die Nutzungsrechte am Code regelt die MIT-Lizenz; Rechte Dritter bleiben unberührt.
 
 ## Lernbereiche
 
@@ -107,4 +107,4 @@ Die Anwendung lädt keine externen Schriften, Skripte, Bilder oder Audiodateien.
 
 ## Lizenz
 
-Noch keine Lizenz festgelegt. Die gewünschte nicht kommerzielle Nutzung ist oben vermerkt; die verbindliche Lizenz wird noch ergänzt.
+Der Code steht unter der [MIT-Lizenz](LICENSE). Sie erlaubt Nutzung, Veränderung und Weitergabe – auch kommerziell – sofern der Copyright- und Lizenzhinweis erhalten bleibt. Der AI-Hinweis bleibt als Transparenzangabe erhalten und ist keine zusätzliche Lizenzbedingung.
