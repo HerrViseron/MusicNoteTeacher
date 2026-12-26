@@ -334,6 +334,15 @@ p {
   padding: 0 12px;
 }
 
+.commit-version {
+  padding: 0 12px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.62rem;
+  line-height: 1.35;
+  user-select: all;
+}
+
 .content-disclaimer {
   display: none;
   margin: 0 clamp(22px, 4vw, 54px) 28px;
