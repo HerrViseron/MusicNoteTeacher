@@ -63,14 +63,14 @@ npm test
 npm run check
 ```
 
-Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie decken Musiktheorie, adaptive Fragengenerierung, Wiederholungsabstände, Lerninhalte, Notensystem- und Klavierdarstellung, Fortschrittspeicherung, Anwendungsinteraktionen sowie den HTTP-Server ab.
+Die Tests verwenden ausschließlich die integrierten Node.js-Testwerkzeuge. Sie decken Musiktheorie, adaptive Fragengenerierung, Wiederholungsabstände, Lerninhalte, Notensystem- und Klavierdarstellung, Fortschrittspeicherung, JSON-Backups, Anwendungsinteraktionen sowie den HTTP-Server ab.
 
 ## Bedienung
 
 - Klaviertasten lassen sich mit Maus, Touch oder Tastatur aktivieren.
 - In Trainingsrunden wählen die Tasten **1–4** eine Antwort; **Enter** öffnet die nächste Frage.
 - Das Lautsprecher-Symbol schaltet alle Töne stumm.
-- In den Einstellungen lassen sich Notennamen, Tagesziel, Farbschema und Ton ändern sowie Lernfortschritte zurücksetzen.
+- In den Einstellungen lassen sich Notennamen, Tagesziel, Farbschema und Ton ändern sowie Lernfortschritte zurücksetzen, als JSON exportieren und auf einem anderen Gerät importieren.
 - Das Layout passt sich an Desktop, Tablet und Smartphone an. Breite Klaviaturen lassen sich auf kleinen Displays horizontal verschieben.
 
 ## Projektstruktur
@@ -82,6 +82,7 @@ public/               Statische Web-App und GitHub-Pages-Quelle
   styles.css          Responsives Layout
   js/app.js           Navigation, Lernmodi und Interaktion
   js/audio.js         Synthetik und Rhythmus-Wiedergabe
+  js/backup.js        Versionierte JSON-Backups und Importvalidierung
   js/content.js       Lernkarten und antwortbezogene Erklärungen
   js/learning.js      Adaptiver Lernkarten-Katalog und Auswahl
   js/music.js         Musiktheorie und Fragengenerierung

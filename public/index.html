@@ -111,7 +111,16 @@
         </select>
       </label>
       <label class="check-field"><input name="sound" type="checkbox"> Töne und Klangbeispiele aktivieren</label>
-      <p class="privacy-copy">Fortschritt und Einstellungen bleiben ausschließlich in diesem Browser. Es werden keine Daten übertragen.</p>
+      <section class="backup-section" aria-labelledby="backup-title">
+        <h3 id="backup-title">Zwischen Geräten übertragen</h3>
+        <p class="small-copy muted">Exportiere den gespeicherten Stand als JSON-Datei und lade ihn auf einem anderen Gerät wieder. Die Datei enthält Lernfortschritt und Einstellungen.</p>
+        <div class="backup-actions">
+          <button class="button secondary small" type="button" data-action="export-progress">JSON exportieren</button>
+          <button class="button secondary small" type="button" data-action="import-progress">JSON importieren</button>
+          <input id="progress-import" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+      <p class="privacy-copy">Ohne deinen ausdrücklichen Export bleiben Fortschritt und Einstellungen in diesem Browser. Es werden keine Daten automatisch übertragen.</p>
       <div class="dialog-actions dialog-actions-split">
         <button class="button danger-ghost" type="button" data-action="reset-progress">Fortschritt zurücksetzen</button>
         <div>
