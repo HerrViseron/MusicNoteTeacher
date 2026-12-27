@@ -77,6 +77,16 @@ test('note questions stay in range and always provide four unique options', () =
   }
 });
 
+test('note questions include accidentals by default and allow a natural-only opt out', () => {
+  const random = seededRandom(77);
+  const questions = Array.from({ length: 80 }, () => generateNoteQuestion({ range: 'extended', random }));
+  assert.ok(questions.some((question) => question.data.note.accidental !== 0));
+  for (let index = 0; index < 20; index += 1) {
+    const question = generateNoteQuestion({ range: 'extended', accidentals: false, random });
+    assert.equal(question.data.note.accidental, 0);
+  }
+});
+
 test('interval questions match the semitone distance of their notes', () => {
   const random = seededRandom(42);
   for (let index = 0; index < 100; index += 1) {

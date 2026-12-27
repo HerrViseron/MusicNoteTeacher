@@ -13,7 +13,7 @@ export function getSkillCatalog(module, settings = {}) {
     const limits = NOTE_RANGES[clef][range];
     const catalog = [];
     for (let midi = limits.min; midi <= limits.max; midi += 1) {
-      if (!settings.noteAccidentals && noteFromMidi(midi).accidental !== 0) continue;
+      if (settings.noteAccidentals === false && noteFromMidi(midi).accidental !== 0) continue;
       catalog.push({
         id: `notes:${clef}:${midi}`,
         params: { targetMidi: midi }

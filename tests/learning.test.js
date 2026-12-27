@@ -19,10 +19,13 @@ function seededRandom(seed = 123456) {
 }
 
 test('skill catalogs cover every enabled learning card', () => {
-  const naturalNotes = getSkillCatalog('notes', { noteClef: 'treble', noteRange: 'staff' });
+  const defaultNotes = getSkillCatalog('notes', { noteClef: 'treble', noteRange: 'staff' });
+  const naturalNotes = getSkillCatalog('notes', { noteClef: 'treble', noteRange: 'staff', noteAccidentals: false });
   const chromaticNotes = getSkillCatalog('notes', { noteClef: 'treble', noteRange: 'staff', noteAccidentals: true });
+  assert.equal(defaultNotes.length, 14);
   assert.equal(naturalNotes.length, 9);
   assert.equal(chromaticNotes.length, 14);
+  assert.deepEqual(defaultNotes, chromaticNotes);
   for (const entry of naturalNotes) assert.equal(noteFromMidi(entry.params.targetMidi).accidental, 0);
   assert.equal(getSkillCatalog('intervals').length, 13);
   assert.equal(getSkillCatalog('chords', { chordLevel: 'basic' }).length, 24);

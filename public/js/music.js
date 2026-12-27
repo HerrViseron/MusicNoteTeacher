@@ -214,7 +214,7 @@ function optionList(answer, candidates, random, count = 4) {
 export function generateNoteQuestion({
   clef = 'treble',
   range = 'staff',
-  accidentals = false,
+  accidentals = true,
   noteSystem = 'de',
   random = Math.random,
   targetMidi = null
