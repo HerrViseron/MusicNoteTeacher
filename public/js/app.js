@@ -26,6 +26,7 @@ import { getSkillCatalog, selectSkill } from './learning.js';
 import { explainQuestion, getLearningGuide } from './content.js';
 import { countPositionLabel, rhythmSymbol, updateCountDisplay } from './rhythm-view.js';
 import { AudioEngine } from './audio.js';
+import { createProgressBackup, parseProgressBackup } from './backup.js';
 import {
   dayKey,
   loadProgress,
@@ -204,6 +205,38 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add('is-visible');
   toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3200);
+}
+
+function exportProgress() {
+  try {
+    const blob = new Blob([createProgressBackup(progress)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `music-note-teacher-progress-${dayKey()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    showToast('Fortschritt als JSON-Datei exportiert.');
+  } catch (error) {
+    showToast(`Export nicht möglich: ${error.message}`);
+  }
+}
+
+async function importProgressFile(file) {
+  try {
+    const imported = parseProgressBackup(await file.text());
+    if (!window.confirm('Möchtest du den aktuellen Fortschritt und die Einstellungen durch den Inhalt dieser Datei ersetzen?')) return;
+    if (!saveProgress(imported)) throw new Error('Der importierte Fortschritt konnte nicht gespeichert werden.');
+    stopRhythm();
+    progress = imported;
+    Object.keys(sessions).forEach(resetSession);
+    chordBuild = newChordBuild();
+    closeSettings();
+    render();
+    showToast('Fortschritt erfolgreich importiert.');
+  } catch (error) {
+    showToast(error.message || 'Der Fortschritt konnte nicht importiert werden.');
+  }
 }
 
 function pageHeader(eyebrow, title, description, actions = '') {
@@ -885,6 +918,8 @@ document.addEventListener('click', (event) => {
     render();
   }
   if (action === 'toggle-rhythm') void toggleRhythm();
+  if (action === 'export-progress') exportProgress();
+  if (action === 'import-progress') document.querySelector('#progress-import')?.click();
   if (action === 'open-settings') openSettings();
   if (action === 'close-settings') closeSettings();
   if (action === 'toggle-sound') toggleSound();
@@ -904,6 +939,12 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('change', (event) => {
   const target = event.target;
+  if (target.id === 'progress-import') {
+    const [file] = target.files || [];
+    if (file) void importProgressFile(file);
+    target.value = '';
+    return;
+  }
   if (target.id === 'chord-root') {
     learn.chordRoot = Number(target.value);
     render();

@@ -83,11 +83,16 @@ test('application routes and learning interactions render without runtime errors
     ['#sound-button', new FakeElement()],
     ['#toast', new FakeElement()],
     ['#bpm-value', new FakeElement()],
-    ['#count-position', new FakeElement()]
+    ['#count-position', new FakeElement()],
+    ['#progress-import', new FakeElement()]
   ]);
   const documentListeners = new Map();
   const windowListeners = new Map();
   const stored = new Map();
+  const downloads = [];
+  const objectUrls = new Map();
+  let urlCounter = 0;
+  let fileInputClicked = false;
 
   globalThis.localStorage = {
     getItem(key) { return stored.get(key) ?? null; },
@@ -96,6 +101,12 @@ test('application routes and learning interactions render without runtime errors
   globalThis.AudioContext = FakeAudioContext;
   globalThis.document = {
     documentElement: new FakeElement(),
+    createElement(tag) {
+      assert.equal(tag, 'a');
+      const link = new FakeElement();
+      link.click = () => downloads.push(link);
+      return link;
+    },
     querySelector(selector) { return elements.get(selector) || null; },
     querySelectorAll() { return []; },
     addEventListener(type, listener) { documentListeners.set(type, listener); }
@@ -108,6 +119,14 @@ test('application routes and learning interactions render without runtime errors
     scrollTo() {},
     confirm() { return true; }
   };
+
+  URL.createObjectURL = (blob) => {
+    const url = `blob:backup-${++urlCounter}`;
+    objectUrls.set(url, blob);
+    return url;
+  };
+  URL.revokeObjectURL = (url) => objectUrls.delete(url);
+  elements.get('#progress-import').click = () => { fileInputClicked = true; };
 
   const settingsForm = elements.get('#settings-form');
   settingsForm.elements = {
@@ -247,6 +266,44 @@ test('application routes and learning interactions render without runtime errors
   assert.equal(settingsForm.elements.noteSystem.value, 'de');
   click({ action: 'close-settings' });
   assert.equal(elements.get('#settings-dialog').open, false);
+
+  click({ action: 'open-settings' });
+  click({ action: 'export-progress' });
+  assert.equal(downloads.length, 1);
+  assert.match(downloads[0].download, /^music-note-teacher-progress-\d{4}-\d{2}-\d{2}\.json$/);
+  const exportedBlob = objectUrls.get(downloads[0].href);
+  assert.ok(exportedBlob);
+  const exportedText = await exportedBlob.text();
+  const exported = JSON.parse(exportedText);
+  assert.equal(exported.format, 'music-note-teacher-progress');
+  assert.ok(exported.progress.stats.total > 0);
+  assert.match(elements.get('#toast').textContent, /exportiert/);
+  click({ action: 'import-progress' });
+  assert.equal(fileInputClicked, true);
+
+  click({ action: 'reset-progress' });
+  assert.equal(elements.get('#settings-dialog').open, false);
+  assert.equal(JSON.parse([...stored.values()].at(-1)).stats.total, 0);
+
+  const selectBackupFile = () => {
+    const target = { id: 'progress-import', files: [{ text: async () => exportedText }], value: 'backup.json' };
+    documentListeners.get('change')({ target });
+  };
+  click({ action: 'open-settings' });
+  window.confirm = () => false;
+  selectBackupFile();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(elements.get('#settings-dialog').open, true);
+  assert.equal(JSON.parse([...stored.values()].at(-1)).stats.total, 0);
+
+  window.confirm = () => true;
+  selectBackupFile();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(elements.get('#settings-dialog').open, false);
+  const restored = JSON.parse([...stored.values()].at(-1));
+  assert.equal(restored.stats.total, exported.progress.stats.total);
+  assert.deepEqual(restored.learning, exported.progress.learning);
+  assert.match(elements.get('#toast').textContent, /erfolgreich importiert/);
 
   await new Promise((resolve) => setImmediate(resolve));
 });

@@ -2087,6 +2087,28 @@ p {
   margin: 4px 0 0;
 }
 
+.backup-section {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.backup-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.backup-section p {
+  margin: 0 0 12px;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .privacy-copy {
   padding: 12px;
   border-radius: 10px;
