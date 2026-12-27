@@ -185,8 +185,25 @@ test('application routes and learning interactions render without runtime errors
   }
   click({ action: 'set-mode', module: 'intervals', mode: 'practice' });
   assert.match(app.innerHTML, /Welches Intervall ist das/);
+  assert.match(app.innerHTML, /data-practice="intervalLevel"/);
+  assert.match(app.innerHTML, /<option value="easy" selected>/);
+  assert.match(app.innerHTML, /Klavier zum Abzählen des Intervalls/);
+  assert.match(app.innerHTML, /Jede Taste entspricht einem Halbton/);
+  const changeIntervalLevel = (value) => {
+    documentListeners.get('change')({ target: { dataset: { practice: 'intervalLevel', module: 'intervals' }, type: 'select-one', value } });
+  };
+  changeIntervalLevel('standard');
+  assert.match(app.innerHTML, /<option value="standard" selected>/);
+  assert.doesNotMatch(app.innerHTML, /Klavier zum Abzählen des Intervalls/);
+  assert.match(app.innerHTML, /0 von 10 beantwortet/);
   click({ action: 'practice-interval-mode', harmonic: 'true' });
   assert.match(app.innerHTML, /Töne zusammen/);
+  assert.doesNotMatch(app.innerHTML, /Klavier zum Abzählen des Intervalls/);
+  changeIntervalLevel('easy');
+  assert.match(app.innerHTML, /<option value="easy" selected>/);
+  assert.match(app.innerHTML, /Klavier zum Abzählen des Intervalls/);
+  click({ action: 'piano', midi: '60' });
+  assert.match(app.innerHTML, /Welches Intervall ist das/);
 
   go('chords');
   click({ action: 'set-mode', module: 'chords', mode: 'practice' });

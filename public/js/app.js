@@ -71,6 +71,7 @@ const practice = {
   noteRange: 'staff',
   noteAccidentals: false,
   intervalHarmonic: false,
+  intervalLevel: 'easy',
   chordLevel: 'basic',
   rhythmLevel: 'basic'
 };
@@ -543,9 +544,11 @@ function questionBody(module, question) {
       ${questionTools(module)}${answerGrid(module, question)}${feedback(module, question)}`;
   }
   if (module === 'intervals') {
+    const keyboard = practice.intervalLevel === 'easy' ? `${renderPiano(60, 84, { selected: question.data.notes.map((note) => note.midi), noteSystem: progress.settings.noteSystem, label: 'Klavier zum Abzählen des Intervalls' })}
+      <p class="piano-help muted">Zähle die Tasten von links nach rechts zwischen den markierten Noten. Jede Taste entspricht einem Halbton; du kannst sie auch antippen.</p>` : '';
     return `<div class="staff-panel">${renderStaff(question.data.notes, { harmonic: question.data.harmonic, noteSystem: progress.settings.noteSystem, showNames: session.answered, label: 'Zu bestimmendes Intervall' })}</div>
       <div class="question-heading"><h2>Welches Intervall ist das?</h2><p>Ab ${escapeHtml(question.data.rootLabel)} · ${question.data.harmonic ? 'Töne zusammen' : 'Töne nacheinander'}.</p></div>
-      ${questionTools(module)}${answerGrid(module, question)}${feedback(module, question)}`;
+      ${questionTools(module)}${keyboard}${answerGrid(module, question)}${feedback(module, question)}`;
   }
   if (module === 'chords') {
     return `${session.answered ? `<div class="staff-panel">${renderStaff(question.data.notes, { harmonic: true, noteSystem: progress.settings.noteSystem, showNames: true, label: question.data.label })}</div>` : `<div class="build-target"><span>NUR ÜBER DAS GEHÖR</span><strong>♬</strong><span>Höre den Akkord und vergleiche Grundton und Klangart.</span></div>`}
@@ -582,7 +585,10 @@ function renderPracticeSettings(module) {
     </section>`;
   }
   if (module === 'intervals') {
-    return `<section class="card settings-card"><h3>Wiedergabe</h3><div class="segmented-control" role="group" aria-label="Intervall-Wiedergabe"><button type="button" data-action="practice-interval-mode" data-harmonic="false" class="${!practice.intervalHarmonic ? 'is-active' : ''}">Nacheinander</button><button type="button" data-action="practice-interval-mode" data-harmonic="true" class="${practice.intervalHarmonic ? 'is-active' : ''}">Zusammen</button></div><p class="small-copy muted">Eine Änderung startet eine neue Runde.</p></section>`;
+    return `<section class="card settings-card"><h3>Training einstellen</h3>
+      <label class="field">Schwierigkeit<select data-practice="intervalLevel" data-module="intervals"><option value="easy" ${practice.intervalLevel === 'easy' ? 'selected' : ''}>Leicht – mit Klavier</option><option value="standard" ${practice.intervalLevel === 'standard' ? 'selected' : ''}>Standard – ohne Klavier</option></select></label>
+      <p class="small-copy muted">Im leichten Modus siehst du die Intervalltöne auf dem Klavier markiert und kannst die Halbtonschritte abzählen.</p>
+      <h3>Wiedergabe</h3><div class="segmented-control" role="group" aria-label="Intervall-Wiedergabe"><button type="button" data-action="practice-interval-mode" data-harmonic="false" class="${!practice.intervalHarmonic ? 'is-active' : ''}">Nacheinander</button><button type="button" data-action="practice-interval-mode" data-harmonic="true" class="${practice.intervalHarmonic ? 'is-active' : ''}">Zusammen</button></div><p class="small-copy muted mb-0">Änderungen starten eine neue Runde.</p></section>`;
   }
   if (module === 'chords') {
     return `<section class="card settings-card"><h3>Akkordarten</h3><label class="field">Schwierigkeit<select data-practice="chordLevel" data-module="chords"><option value="basic" ${practice.chordLevel === 'basic' ? 'selected' : ''}>Dur & Moll</option><option value="all" ${practice.chordLevel === 'all' ? 'selected' : ''}>Alle Akkordarten</option></select></label><p class="small-copy muted mb-0">Später kannst du dieselben Klänge auch selbst auf dem Klavier bauen.</p></section>`;
