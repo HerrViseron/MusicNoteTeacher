@@ -59,6 +59,7 @@ const modes = { notes: 'learn', intervals: 'learn', chords: 'learn', rhythm: 'le
 const learn = {
   noteMidi: 60,
   noteClef: 'treble',
+  noteAccidentals: true,
   intervalSemitones: 7,
   intervalHarmonic: false,
   chordRoot: 0,
@@ -70,7 +71,7 @@ const learn = {
 const practice = {
   noteClef: 'treble',
   noteRange: 'staff',
-  noteAccidentals: false,
+  noteAccidentals: true,
   intervalHarmonic: false,
   intervalLevel: 'easy',
   chordLevel: 'basic',
@@ -372,6 +373,7 @@ function renderNoteLearning() {
           <button type="button" data-action="learn-clef" data-clef="bass" class="${learn.noteClef === 'bass' ? 'is-active' : ''}">𝄢 Bass</button>
         </div>
         <p class="small-copy muted mt-0">Der Violinschlüssel wird oft für hohe Instrumente und die rechte Hand am Klavier verwendet. Der Bassschlüssel für tiefe Lagen.</p>
+        <label class="check-field"><input id="learn-accidentals" type="checkbox" ${learn.noteAccidentals ? 'checked' : ''}> Versetzungszeichen bei Zufallsnoten</label>
       </section>
       ${renderGuide('notes', true)}
       <button class="button soft" type="button" data-action="set-mode" data-module="notes" data-mode="practice">Jetzt Noten trainieren ${icon('arrow')}</button>
@@ -861,7 +863,11 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'random-note') {
     const start = learn.noteClef === 'bass' ? 36 : 60;
-    learn.noteMidi = start + Math.floor(Math.random() * 25);
+    const candidates = [];
+    for (let midi = start; midi <= start + 24; midi += 1) {
+      if (learn.noteAccidentals || noteFromMidi(midi).accidental === 0) candidates.push(midi);
+    }
+    learn.noteMidi = candidates[Math.floor(Math.random() * candidates.length)];
     render();
     void playMidi(learn.noteMidi);
   }
@@ -943,6 +949,14 @@ document.addEventListener('change', (event) => {
     const [file] = target.files || [];
     if (file) void importProgressFile(file);
     target.value = '';
+    return;
+  }
+  if (target.id === 'learn-accidentals') {
+    learn.noteAccidentals = target.checked;
+    if (!learn.noteAccidentals && noteFromMidi(learn.noteMidi).accidental !== 0) {
+      learn.noteMidi = learn.noteClef === 'bass' ? 48 : 60;
+    }
+    render();
     return;
   }
   if (target.id === 'chord-root') {

@@ -163,8 +163,26 @@ test('application routes and learning interactions render without runtime errors
   }
 
   go('notes');
+  assert.match(app.innerHTML, /id="learn-accidentals" type="checkbox" checked/);
+  const originalRandom = Math.random;
+  try {
+    Math.random = () => 0.04;
+    click({ action: 'random-note' });
+    assert.match(app.innerHTML, /MIDI 61/);
+    assert.match(app.innerHTML, /class="accidental"/);
+    documentListeners.get('change')({ target: { id: 'learn-accidentals', checked: false } });
+    assert.match(app.innerHTML, /MIDI 60/);
+    Math.random = () => 0.5;
+    click({ action: 'random-note' });
+    assert.match(app.innerHTML, /MIDI 72/);
+    assert.doesNotMatch(app.innerHTML, /class="accidental"/);
+  } finally {
+    Math.random = originalRandom;
+  }
+  documentListeners.get('change')({ target: { id: 'learn-accidentals', checked: true } });
   click({ action: 'set-mode', module: 'notes', mode: 'practice' });
   assert.match(app.innerHTML, /Welche Note siehst du/);
+  assert.match(app.innerHTML, /data-practice="noteAccidentals" data-module="notes" checked/);
   const skillIds = [];
   for (let index = 0; index < 10; index += 1) {
     const skillMatch = app.innerHTML.match(/data-skill-id="([^"]+)"/);
