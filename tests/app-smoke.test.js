@@ -279,6 +279,12 @@ test('application routes and learning interactions render without runtime errors
   assert.match(app.innerHTML, /Welchen Rhythmus hörst du/);
 
   go('library');
+  assert.match(app.innerHTML, /Versetzungszeichen/);
+  assert.match(app.innerHTML, /C → C♯/);
+  assert.match(app.innerHTML, /D → D♭/);
+  assert.match(app.innerHTML, /C♯ → C♮/);
+  assert.match(app.innerHTML, /Enharmonisch/);
+  assert.ok((app.innerHTML.match(/class="accidental"/g) || []).length >= 2);
   click({ action: 'open-settings' });
   assert.equal(elements.get('#settings-dialog').open, true);
   assert.equal(settingsForm.elements.noteSystem.value, 'de');

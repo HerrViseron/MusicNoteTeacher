@@ -12,7 +12,7 @@ Die Online-Version findest du unter https://notes.viseron.de
 - **Intervalle:** alle Intervalle von der Prime bis zur Oktave, melodisch und harmonisch, zwei Schwierigkeitsgrade mit Klavierhilfe im leichten Trainingsmodus
 - **Akkorde:** Dur, Moll, vermindert, erweitert, sus2, sus4 sowie häufige Septakkorde; Hörtraining und akkordgenaues Bauen auf dem Klavier
 - **Rhythmus:** Notenwerte und Pausen in 4/4 mit bewährten Notenzeichen und SVG-Fallbacks für halbe/ganze Noten und Pausen, einstellbares Metronom von 40 bis 200 BPM, mitlaufende Schlag- und „und“-Anzeige sowie Rhythmus-Hörtraining
-- **Lernbibliothek:** kompakte Referenz zu Notensystem, Intervallen, Akkordformeln und Notenwerten
+- **Lernbibliothek:** kompakte Referenz zu Notensystem, Versetzungszeichen mit Notensystem-Beispielen, Intervallen, Akkordformeln und Notenwerten
 
 Jede Trainingsrunde umfasst zehn Fragen mit direktem Feedback und einer kurzen Erklärung. Aufklappbare Lernkarten fassen vor jeder Runde die notwendigen Grundlagen, Merksätze und Fachbegriffe zusammen. Tagesziel, Trefferquote, Übungsserie und Modulergebnisse werden ausschließlich im `localStorage` des Browsers gespeichert. Klänge werden mit der Web Audio API erzeugt; es werden keine Audiodateien geladen.
 
